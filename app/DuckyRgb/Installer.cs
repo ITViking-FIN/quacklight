@@ -149,8 +149,9 @@ public static class Installer
     }
 
     /// <summary>
-    /// Test run of the update path that writes nothing: restart the keyboard into its bootloader,
-    /// read the chip's identity, run the wizard's checks, and start the firmware again.
+    /// Test run of the update path that writes nothing: wait up to a minute for someone to put the
+    /// keyboard in its bootloader (Fn + Esc, or D + L), read the chip's identity, run the wizard's
+    /// checks, and start the firmware again.
     /// </summary>
     public static string ProbeBootloader()
     {
@@ -158,8 +159,7 @@ public static class Installer
         try
         {
             log.AppendLine($"before: {Detect()}");
-            using (var keyboard = new Keyboard()) log.AppendLine($"jump request sent: {keyboard.JumpToBootloader()}");
-            log.AppendLine($"bootloader appeared: {WaitFor(k => k.Kind == KeyboardKind.Bootloader, 10)}");
+            log.AppendLine($"bootloader appeared: {WaitFor(k => k.Kind == KeyboardKind.Bootloader, 60)}");
             using (var isp = Isp.Open())
             {
                 if (isp is null) { log.AppendLine("could not open the bootloader"); return log.ToString(); }

@@ -95,6 +95,8 @@
             <!-- 2: update mode -->
             <StackPanel x:Name="PageMode" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource H}" Text="Put the keyboard in update mode"/>
+                <TextBlock x:Name="Shortcut" Visibility="Collapsed" Margin="0,0,0,10"
+                           Text="This keyboard already runs this project's firmware, so there is a shortcut: hold Fn and press Esc. The steps below work too."/>
                 <StackPanel x:Name="ManualSteps">
                     <TextBlock x:Name="Step1" Style="{StaticResource Step}" Text="1.  Unplug the keyboard's USB cable."/>
                     <TextBlock x:Name="Step2" Style="{StaticResource Step}" Text="2.  Hold down the D and L keys together."/>

@@ -21,8 +21,8 @@ public partial class Setup : Window
     Page _page;
     KeyboardSeen _seen = new(KeyboardKind.None);
     bool _modelConfirmed;          // seen as a One 3 RGB in normal mode, or confirmed by the user
-    bool _startedOnQmk;            // it already runs this project's firmware: update mode can be entered for the user
-    bool _sawUnplugged, _jumpSent, _busy, _flashed, _skipFirmware;
+    bool _startedOnQmk;            // it already runs this project's firmware: Fn + Esc is a shortcut into update mode
+    bool _sawUnplugged, _busy, _flashed, _skipFirmware;
 
     public Setup()
     {
@@ -52,9 +52,9 @@ public partial class Setup : Window
                 Next.IsEnabled = Agree.IsChecked == true;
                 break;
             case Page.Mode:
-                _sawUnplugged = _jumpSent = false;
-                ManualSteps.Visibility = _startedOnQmk ? Visibility.Collapsed : Visibility.Visible;
-                ModeStatus.Text = _startedOnQmk ? "Restarting the keyboard into update mode…" : "Waiting for you to unplug the keyboard…";
+                _sawUnplugged = false;
+                Shortcut.Visibility = _startedOnQmk ? Visibility.Visible : Visibility.Collapsed;
+                ModeStatus.Text = _startedOnQmk ? "Waiting for Fn + Esc, or for you to unplug the keyboard…" : "Waiting for you to unplug the keyboard…";
                 Next.IsEnabled = false;
                 break;
             case Page.Flash:
@@ -127,18 +127,7 @@ public partial class Setup : Window
                 Show(Page.Flash);
                 return;
             }
-            if (_startedOnQmk)
-            {
-                if (!_jumpSent && _seen.Kind == KeyboardKind.Qmk)
-                {
-                    _jumpSent = true;
-                    using var keyboard = new Keyboard();
-                    _jumpSentAt = DateTime.UtcNow;
-                    if (!keyboard.JumpToBootloader()) ShowManualSteps(ManualAfterJump);
-                }
-                else if (_jumpSent && (DateTime.UtcNow - _jumpSentAt).TotalSeconds > 6) ShowManualSteps(ManualAfterJump);
-                return;
-            }
+            if (_startedOnQmk && _seen.Kind == KeyboardKind.Qmk) return;      // waiting for Fn + Esc
             if (_seen.Kind == KeyboardKind.None)
             {
                 _sawUnplugged = true;
@@ -152,16 +141,6 @@ public partial class Setup : Window
                 Mark(Step1, false);
             }
         }
-    }
-
-    const string ManualAfterJump = "The keyboard did not restart into update mode by itself. Press Fn + Esc on it, or follow the steps above.";
-    DateTime _jumpSentAt;
-
-    void ShowManualSteps(string message)
-    {
-        _startedOnQmk = false;
-        ManualSteps.Visibility = Visibility.Visible;
-        ModeStatus.Text = message;
     }
 
     void Mark(TextBlock step, bool done) => step.Foreground = (Brush)FindResource(done ? "TextMuted" : "Text");
