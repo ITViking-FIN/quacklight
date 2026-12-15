@@ -290,7 +290,7 @@ public partial class Setup : Window
         if (!e.Cancel && !_flashed)
         {
             // leaving before anything was written: start the keyboard's firmware again if it is waiting in update mode
-            try { using var isp = Isp.Open(); isp?.RunFirmware(); } catch (Exception) { }
+            try { using var isp = Isp.Open(waitSeconds: 0); isp?.RunFirmware(); } catch (Exception) { }
         }
         base.OnClosing(e);
     }
