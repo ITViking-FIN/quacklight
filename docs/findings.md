@@ -20,3 +20,14 @@
 - The port depends on the NUC126 HAL from ChibiOS-Contrib PR 454 (commit 37c06f9), which QMK has not pulled in
   yet, so it builds only with `lib/chibios-contrib` moved to that commit.
 - USB ID of the port: `3233:2108`.
+
+## 2026-12-15: bootloader rehearsal
+
+- D + L at plug-in reaches the bootloader. `isp.py info`: LDROM FW ver 0x33, PDID 0x01205212
+  (NUC1261SG4AE, 256 KB), CONFIG0 0xF7FFFF7C (boot LDROM, locked, data flash enabled), CONFIG1 0x00033200.
+  This is the chip the upstream port targets.
+- Dry-run flash checks pass for the stock V1.16 image and for the QMK build.
+- Flashed stock V1.16 over stock: 790 packets in 6.1 s, every reply checksum matched. The keyboard restarted
+  into the stock firmware and reports `DK-V1.16-251110`. The restore path is proven on this unit.
+- QMK build of the unmodified ANSI port: 34,192 bytes,
+  SHA-256 `8b11546ea34128c7fe04d4dae083dacc9145ab0f6776c569309f16aaff1ebd95`, `NUC126_CONFIG_ENABLED FALSE`.

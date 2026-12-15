@@ -12,8 +12,8 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 |---|---|
 | Identify the keyboard and confirm the flash tool talks to it | done |
 | Extract a verified stock v1.16 image for restoring | done |
-| Build the upstream QMK port (full-size ANSI) | not started |
-| Test restore: bootloader via D+L, flash stock over stock | not started |
+| Build the upstream QMK port (full-size ANSI) | done |
+| Test restore: bootloader via D+L, flash stock over stock | done |
 | Flash QMK, map the two extra ISO keys and their LEDs | not started |
 | Nordic ISO keyboard definition | not started |
 | PC lighting protocol (raw HID) in the firmware | not started |
@@ -26,7 +26,7 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 | Model | Ducky One 3 RGB, 100% full-size, Nordic ISO |
 | USB ID (stock firmware) | `3233:1311`, bootloader `3233:1310` or `0416:3f00` |
 | Stock firmware | V1.16 (`DK-V1.16-251110`) |
-| Chip | Nuvoton NUC1261 (128 KB or 256 KB variant, to be read with `isp.py info`) |
+| Chip | Nuvoton NUC1261SG4AE, 256 KB flash |
 | LEDs | per-key RGB through three MBI5042 drivers |
 
 ## What this builds on
