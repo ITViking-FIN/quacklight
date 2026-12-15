@@ -32,6 +32,9 @@ git submodule update --init --recursive --filter=blob:none -q
     echo "chibios-contrib at $(git rev-parse --short HEAD)"
 )
 
+# our keyboard files replace the port's
+cp -r /mnt/d/Ducky-One3-RGB/firmware/qmk/keyboards/. keyboards/
+
 if [ ! -x "$WORK/venv/bin/qmk" ]; then
     python3 -m venv "$WORK/venv"
     "$WORK/venv/bin/pip" install -q --upgrade pip
