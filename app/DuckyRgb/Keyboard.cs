@@ -3,7 +3,7 @@ using HidSharp;
 namespace DuckyRgb;
 
 /// <summary>Lighting state as the firmware stores it (all values 0-255).</summary>
-public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed);
+public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed, byte ScannerTail = 255);
 
 public record Effect(byte Id, string Name, bool UsesColor, string Group);
 
@@ -20,6 +20,8 @@ public sealed class Keyboard : IDisposable
     const byte GetProtocolVersion = 0x01, SetValue = 0x07, GetValue = 0x08, Save = 0x09;
     const byte Channel = 3;                        // id_qmk_rgb_matrix_channel
     const byte IdBrightness = 1, IdEffect = 2, IdSpeed = 3, IdColor = 4;
+    const byte CustomChannel = 0, IdScannerTail = 2;   // this firmware's own settings (keymaps/nordic/keymap.c)
+    public const byte ScannerEffect = 29;
 
     /// <summary>Effects in display order. Ids are the firmware's (see tools/list-effects.py).</summary>
     public static readonly Effect[] Effects =
@@ -78,7 +80,8 @@ public sealed class Keyboard : IDisposable
                 if (!EnsureOpen()) return null;
                 byte b = Get(IdBrightness)[0], e = Get(IdEffect)[0], s = Get(IdSpeed)[0];
                 var c = Get(IdColor);
-                return new LightState(e, b, c[0], c[1], s);
+                var tail = Request(GetValue, CustomChannel, IdScannerTail);
+                return new LightState(e, b, c[0], c[1], s, tail[0] == GetValue ? tail[3] : (byte)255);
             }
             catch (Exception) { Close(); return null; }
         }
@@ -121,9 +124,10 @@ public sealed class Keyboard : IDisposable
                             if (sent?.Brightness != n.Brightness) Set(IdBrightness, n.Brightness);
                             if (sent?.Speed != n.Speed) Set(IdSpeed, n.Speed);
                             if (sent?.Hue != n.Hue || sent?.Sat != n.Sat) Set(IdColor, n.Hue, n.Sat);
+                            if (sent?.ScannerTail != n.ScannerTail) Request(SetValue, CustomChannel, IdScannerTail, n.ScannerTail);
                             sent = n;
                         }
-                        if (save) Request(Save, Channel);
+                        if (save) { Request(Save, Channel); Request(Save, CustomChannel); }
                     }
                     catch (Exception) { Close(); sent = null; }
                 }

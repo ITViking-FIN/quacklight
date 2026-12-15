@@ -86,6 +86,24 @@
                                 <TextBlock x:Name="SpeedText" Grid.Column="2" Text="50%" FontSize="19" FontWeight="SemiBold"
                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
+
+                            <!-- only shown for the Scanner effect -->
+                            <StackPanel x:Name="TailRow" Visibility="Collapsed">
+                                <TextBlock Text="Scanner tail" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="58"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE76F;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
+                                               Foreground="{StaticResource Text}"/>
+                                    <Slider x:Name="Tail" Grid.Column="1" Minimum="10" Maximum="100" Margin="10,0,0,0"
+                                            SmallChange="1" LargeChange="10" ValueChanged="Tail_ValueChanged"/>
+                                    <TextBlock x:Name="TailText" Grid.Column="2" Text="100%" FontSize="19" FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
 

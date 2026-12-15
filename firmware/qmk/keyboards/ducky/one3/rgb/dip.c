@@ -71,7 +71,14 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 
 #ifdef VIA_ENABLE
 // VIA custom channel 0, value 1 (read only): raw DIP row levels, bit n = DIP n+1.
+// Keymaps can add their own values (ids 2 and up) by defining via_custom_value_command_user()
+// and returning true for the commands they handle.
+__attribute__((weak)) bool via_custom_value_command_user(uint8_t *data, uint8_t length) {
+    return false;
+}
+
 void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
+    if (via_custom_value_command_user(data, length)) return;
     if (data[0] == id_custom_get_value && data[1] == id_custom_channel && data[2] == 1) {
         data[3] = dip_raw;
         return;

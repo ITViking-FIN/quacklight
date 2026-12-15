@@ -61,15 +61,18 @@ static bool CYCLE_RIGHT_LEFT(effect_params_t* params) {
 }
 
 // A bar of the chosen colour bouncing between the left and right edge. Each column lights fully when
-// the bar passes and then fades with time: when the bar reaches the far edge, the edge it started
-// from is down to about 8 %. The tail therefore spans the whole keyboard and stays behind at the turn.
+// the bar passes and then fades with time. scanner_tail (keymap.c) sets how long that takes: at 255,
+// when the bar reaches the far edge, the edge it started from is down to about 8 %.
+extern uint8_t scanner_tail;
+
 static hsv_t SCANNER_math(hsv_t hsv, uint8_t i, uint8_t time) {
-    uint8_t column       = scale8(g_led_config.point[i].x, 145); // 0..127: when the bar passes, going right
-    uint8_t since_right  = time - column;                        // time since the rightward pass
-    uint8_t since_left   = time - (uint8_t)(255 - column);       // time since the leftward pass
-    uint8_t age          = since_right < since_left ? since_right : since_left;
-    int16_t v            = 255 - (age * 235) / 128;
-    hsv.v                = scale8(hsv.v, v < 0 ? 0 : v);
+    uint8_t column      = scale8(g_led_config.point[i].x, 145); // 0..127: when the bar passes, going right
+    uint8_t since_right = time - column;                        // time since the rightward pass
+    uint8_t since_left  = time - (uint8_t)(255 - column);       // time since the leftward pass
+    uint8_t age         = since_right < since_left ? since_right : since_left;
+    uint8_t fade_time   = scale8(128, scanner_tail) + 1;        // age at which a column is down to 8 %
+    int16_t v           = 255 - ((uint16_t)age * 235) / fade_time;
+    hsv.v               = scale8(hsv.v, v < 0 ? 0 : v);
     return hsv;
 }
 

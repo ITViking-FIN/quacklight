@@ -24,3 +24,39 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 };
 // clang-format on
+
+// Scanner effect: tail length. 255 = the tail spans the whole keyboard, smaller = shorter.
+// Set from the PC over VIA (custom channel 0, value 2) and kept in the user EEPROM word.
+#define SCANNER_TAIL_MIN 16
+uint8_t scanner_tail = 255;
+
+void keyboard_post_init_user(void) {
+    uint8_t stored = eeconfig_read_user() & 0xFF;
+    scanner_tail   = stored >= SCANNER_TAIL_MIN ? stored : 255;
+}
+
+void eeconfig_init_user(void) {
+    scanner_tail = 255;
+    eeconfig_update_user(scanner_tail);
+}
+
+#ifdef VIA_ENABLE
+bool via_custom_value_command_user(uint8_t *data, uint8_t length) {
+    // data = [ command_id, channel_id, value_id, value_data ]
+    if (data[1] != id_custom_channel) return false;
+    if (data[0] == id_custom_save) {
+        eeconfig_update_user(scanner_tail);
+        return true;
+    }
+    if (data[2] != 2) return false;
+    if (data[0] == id_custom_set_value) {
+        scanner_tail = data[3] < SCANNER_TAIL_MIN ? SCANNER_TAIL_MIN : data[3];
+        return true;
+    }
+    if (data[0] == id_custom_get_value) {
+        data[3] = scanner_tail;
+        return true;
+    }
+    return false;
+}
+#endif
