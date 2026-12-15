@@ -200,8 +200,18 @@ public partial class Flyout : Window
             };
             remove.MouseLeave += (_, _) => Reset();
 
+            bool linkedNow = _settings.AppProfiles.Values.Any(v => v.Equals(profile.Name, StringComparison.OrdinalIgnoreCase));
+            var link = new Button
+            {
+                Style = (Style)FindResource("Flat"), Padding = new Thickness(4, 5, 4, 6), ToolTip = "Use this profile automatically while an app is in front",
+                Content = new TextBlock { Text = "\uE71B", FontFamily = (FontFamily)FindResource("Icons"), FontSize = 11 },
+            };
+            if (linkedNow) link.Foreground = (Brush)FindResource("Accent");
+            link.Click += (_, _) => ShowAppLinks(link, profile);
+
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             row.Children.Add(apply);
+            row.Children.Add(link);
             row.Children.Add(remove);
             ProfileList.Children.Add(new Border
             {
@@ -210,8 +220,35 @@ public partial class Flyout : Window
         }
     }
 
+    /// <summary>Menu of apps to link a profile to: the linked ones, and the apps that have a window open now.</summary>
+    void ShowAppLinks(Button anchor, Profile profile)
+    {
+        var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        menu.Items.Add(new MenuItem { Header = $"Use \"{profile.Name}\" while this app is in front:", IsEnabled = false });
+        var apps = _settings.AppProfiles.Keys.Concat(GameWatcher.AppsWithWindows()).Distinct(StringComparer.OrdinalIgnoreCase)
+                            .OrderBy(a => a, StringComparer.OrdinalIgnoreCase);
+        foreach (string app in apps)
+        {
+            _settings.AppProfiles.TryGetValue(app, out string? current);
+            bool mine = profile.Name.Equals(current, StringComparison.OrdinalIgnoreCase);
+            var item = new MenuItem
+            {
+                Header = current is null || mine ? app : $"{app}   (now: {current})", IsCheckable = true, IsChecked = mine,
+            };
+            item.Click += (_, _) =>
+            {
+                if (item.IsChecked) _settings.AppProfiles[app] = profile.Name; else _settings.AppProfiles.Remove(app);
+                _settings.Save();
+                ShowProfiles();
+            };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
+    }
+
     /// <summary>Sends a profile to the keyboard and shows it in the controls.</summary>
-    public void ApplyProfile(Profile profile)
+    /// <param name="store">Also store it in the keyboard (not wanted for automatic switches, to spare its memory).</param>
+    public void ApplyProfile(Profile profile, bool store = true)
     {
         _state = profile.State;
         if (_state.Effect != 0) _settings.LastEffect = _state.Effect;
@@ -228,7 +265,7 @@ public partial class Flyout : Window
             _dirty = true;                     // stored in the keyboard when the popup closes
             ShowState(connected: true);
         }
-        else
+        else if (store)
         {
             _keyboard.SaveToKeyboard();
         }
@@ -350,10 +387,13 @@ public partial class Flyout : Window
     {
         var autostart = new MenuItem { Header = "Start with Windows", IsCheckable = true, IsChecked = Autostart.IsEnabled };
         autostart.Click += (_, _) => Autostart.Set(autostart.IsChecked);
+        var follow = new MenuItem { Header = "Lights off when the screen sleeps", IsCheckable = true, IsChecked = _settings.FollowDisplay };
+        follow.Click += (_, _) => { _settings.FollowDisplay = follow.IsChecked; _settings.Save(); };
         var exit = new MenuItem { Header = "Exit" };
         exit.Click += (_, _) => { Close(save: true); Application.Current.Shutdown(); };
         var menu = new ContextMenu { PlacementTarget = Gear, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         menu.Items.Add(autostart);
+        menu.Items.Add(follow);
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
         menu.IsOpen = true;

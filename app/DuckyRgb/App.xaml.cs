@@ -1,40 +1,78 @@
+using System.IO;
 using System.Windows;
 using WinForms = System.Windows.Forms;
 
 namespace DuckyRgb;
 
+/// <summary>
+/// One program, two faces. Started as "DuckyRgbSetup.exe" (or with --setup) it is the installer wizard;
+/// otherwise it is the tray tool.
+/// </summary>
 public partial class App : Application
 {
     Mutex? _single;
     WinForms.NotifyIcon? _tray;
     Keyboard? _keyboard;
     Flyout? _flyout;
+    PowerWatcher? _power;
+    GameWatcher? _games;
+    Settings _settings = new();
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        if (e.Args.Contains("--uninstall")) { Installer.Uninstall(); Shutdown(); return; }
+
+        // test hook: enter the bootloader, read the chip's identity, leave again; writes nothing to the keyboard
+        int probe = Array.IndexOf(e.Args, "--probe-bootloader");
+        if (probe >= 0 && probe + 1 < e.Args.Length)
+        {
+            File.WriteAllText(e.Args[probe + 1], Installer.ProbeBootloader());
+            Shutdown();
+            return;
+        }
+
+        string exe = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
+        if (e.Args.Contains("--setup") || exe.StartsWith("DuckyRgbSetup", StringComparison.OrdinalIgnoreCase))
+        {
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            MainWindow = new Setup();
+            MainWindow.Show();
+            return;
+        }
+
+        StartTray(e.Args.Contains("--show"));
+    }
+
+    void StartTray(bool showPopup)
+    {
         _single = new Mutex(true, "DuckyRgb.SingleInstance", out bool first);
         if (!first) { Shutdown(); return; }
 
+        _settings = Settings.Load();
         _keyboard = new Keyboard();
-        _flyout = new Flyout(_keyboard, Settings.Load());
+        _flyout = new Flyout(_keyboard, _settings);
 
         var menu = new WinForms.ContextMenuStrip();
         menu.Items.Add("Open", null, (_, _) => _flyout.Toggle(WinForms.Cursor.Position));
         var profiles = new WinForms.ToolStripMenuItem("Profiles");
         menu.Items.Add(profiles);
+        var autostart = new WinForms.ToolStripMenuItem("Start with Windows") { CheckOnClick = true };
+        autostart.Click += (_, _) => Autostart.Set(autostart.Checked);
+        menu.Items.Add(autostart);
+        var follow = new WinForms.ToolStripMenuItem("Lights off when the screen sleeps") { CheckOnClick = true };
+        follow.Click += (_, _) => { _settings.FollowDisplay = follow.Checked; _settings.Save(); };
+        menu.Items.Add(follow);
         menu.Opening += (_, _) =>
         {
             profiles.DropDownItems.Clear();
             foreach (var profile in ProfileStore.All())
                 profiles.DropDownItems.Add(profile.Name, null, (_, _) => _flyout.ApplyProfile(profile));
             profiles.Enabled = profiles.DropDownItems.Count > 0;
+            autostart.Checked = Autostart.IsEnabled;
+            follow.Checked = _settings.FollowDisplay;
         };
-        var autostart = new WinForms.ToolStripMenuItem("Start with Windows") { CheckOnClick = true };
-        autostart.Click += (_, _) => Autostart.Set(autostart.Checked);
-        menu.Opening += (_, _) => autostart.Checked = Autostart.IsEnabled;
-        menu.Items.Add(autostart);
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Shutdown());
 
@@ -50,12 +88,42 @@ public partial class App : Application
             if (a.Button == WinForms.MouseButtons.Left) _flyout.Toggle(WinForms.Cursor.Position);
         };
 
-        // "--show" opens the popup straight away (used for testing)
-        if (e.Args.Contains("--show")) _flyout.Toggle(WinForms.Cursor.Position);
+        _power = new PowerWatcher();
+        _power.LightsWanted += OnLightsWanted;
+        // lights we switched off before a shutdown or a crash come back now
+        if (_settings.PowerOffEffect != 0) Task.Run(() => OnLightsWanted(true));
+
+        _games = new GameWatcher(_keyboard, _settings, p => _flyout.ApplyProfile(p, store: false));
+
+        if (showPopup) _flyout.Toggle(WinForms.Cursor.Position);
+    }
+
+    /// <summary>The displays went off or the PC is about to sleep (false), or they are back (true).</summary>
+    void OnLightsWanted(bool on)
+    {
+        if (_keyboard is null) return;
+        lock (_settings)
+        {
+            if (!on)
+            {
+                if (!_settings.FollowDisplay || _settings.PowerOffEffect != 0) return;
+                byte effect = _keyboard.LightsOut();
+                if (effect == 0) return;                // they were off already: nothing to bring back later
+                _settings.PowerOffEffect = effect;
+            }
+            else
+            {
+                if (_settings.PowerOffEffect == 0) return;
+                _keyboard.LightsBack(_settings.PowerOffEffect);
+                _settings.PowerOffEffect = 0;
+            }
+            _settings.Save();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _power?.Dispose();
         if (_tray is not null) { _tray.Visible = false; _tray.Dispose(); }
         _keyboard?.Dispose();
         base.OnExit(e);

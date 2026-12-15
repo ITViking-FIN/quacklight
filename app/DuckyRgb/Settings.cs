@@ -14,6 +14,15 @@ public sealed class Settings
     public byte LastEffect { get; set; } = 1;
     public bool AdvancedOpen { get; set; }
 
+    /// <summary>Switch the keyboard lights off while the displays are off or the PC sleeps.</summary>
+    public bool FollowDisplay { get; set; } = true;
+
+    /// <summary>Effect to restore after the app switched the lights off for the display; 0 = nothing to restore.</summary>
+    public byte PowerOffEffect { get; set; }
+
+    /// <summary>Process name (without ".exe") to profile name: applied while that app is in front.</summary>
+    public Dictionary<string, string> AppProfiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public static Settings Load()
     {
         try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }

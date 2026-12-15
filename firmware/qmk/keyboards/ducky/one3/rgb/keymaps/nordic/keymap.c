@@ -36,6 +36,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //              set: [count, (led, r, g, b) x count], at most 7 per packet
 //              get: [first led, count], at most 9 per packet; the reply carries (r, g, b) x count
 //   value 5  set only: [r, g, b] for all LEDs.
+//   value 6  set only: the four bytes "BOOT" restart the keyboard into its bootloader, for a firmware
+//            update from the PC (the same as pressing Fn + Esc).
 //   save     writes everything to the EEPROM.
 // ---------------------------------------------------------------------------------------------
 #define SCANNER_TAIL_MIN 16
@@ -54,6 +56,9 @@ typedef struct PACKED {
 _Static_assert(sizeof(user_config_t) == EECONFIG_USER_DATA_SIZE, "EECONFIG_USER_DATA_SIZE in config.h must match user_config_t");
 
 static user_config_t user_config;
+
+static bool     boot_requested;
+static uint16_t boot_request_time;
 
 // read by the effects in rgb_matrix_user.inc
 uint8_t scanner_tail   = 255;
@@ -78,6 +83,13 @@ void keyboard_post_init_user(void) {
     }
     scanner_tail   = user_config.scanner_tail;
     scanner_return = user_config.scanner_return;
+}
+
+void housekeeping_task_user(void) {
+    if (boot_requested && timer_elapsed(boot_request_time) > 200) {
+        boot_requested = false;
+        reset_keyboard();
+    }
 }
 
 #ifdef VIA_ENABLE
@@ -110,6 +122,11 @@ bool via_custom_value_command_user(uint8_t *data, uint8_t length) {
             }
             case 5:
                 for (uint8_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) memcpy(user_config.led[i], arg, 3);
+                return true;
+            case 6:
+                if (memcmp(arg, "BOOT", 4) != 0) return false;
+                boot_requested    = true; // restart a moment later, so this request still gets its reply
+                boot_request_time = timer_read();
                 return true;
         }
         return false;

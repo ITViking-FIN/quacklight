@@ -19,6 +19,9 @@
     <Using Remove="System.Drawing" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
     <EmbeddedResource Include="layout.json" LogicalName="DuckyRgb.layout.json" />
+    <!-- the firmware the installer wizard puts on the keyboard; build it first with tools/wsl-build-qmk.sh nordic -->
+    <EmbeddedResource Include="..\..\build\ducky_one3_rgb_nordic.bin" LogicalName="DuckyRgb.firmware.bin"
+                      Condition="Exists('..\..\build\ducky_one3_rgb_nordic.bin')" />
   </ItemGroup>
 
 </Project>

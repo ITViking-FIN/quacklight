@@ -20,8 +20,9 @@ public sealed class Keyboard : IDisposable
     const byte GetProtocolVersion = 0x01, SetValue = 0x07, GetValue = 0x08, Save = 0x09;
     const byte Channel = 3;                        // id_qmk_rgb_matrix_channel
     const byte IdBrightness = 1, IdEffect = 2, IdSpeed = 3, IdColor = 4;
-    const byte CustomChannel = 0, IdScannerTail = 2, IdScannerReturn = 3, IdLedColors = 4, IdFillLeds = 5;   // this firmware's own settings (keymaps/nordic/keymap.c)
+    const byte CustomChannel = 0, IdScannerTail = 2, IdScannerReturn = 3, IdLedColors = 4, IdFillLeds = 5, IdBootloader = 6;   // this firmware's own settings (keymaps/nordic/keymap.c)
     public const byte ScannerEffect = 29, PerKeyEffect = 30;
+    public const int LedCount = 114;
 
     /// <summary>Effects in display order. Ids are the firmware's (see tools/list-effects.py).</summary>
     public static readonly Effect[] Effects =
@@ -88,6 +89,51 @@ public sealed class Keyboard : IDisposable
                 return new LightState(e, b, c[0], c[1], s, tail[0] == GetValue ? tail[3] : (byte)255, ret[0] == GetValue ? ret[3] : (byte)150);
             }
             catch (Exception) { Close(); return null; }
+        }
+    }
+
+    /// <summary>Switches the lights off without storing that. Returns the effect that was showing, or 0 if they were off already or the keyboard is not there.</summary>
+    public byte LightsOut()
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (!EnsureOpen()) return 0;
+                byte effect = Get(IdEffect)[0];
+                if (effect != 0) Set(IdEffect, 0);
+                return effect;
+            }
+            catch (Exception) { Close(); return 0; }
+        }
+    }
+
+    /// <summary>Brings back the effect that LightsOut switched off.</summary>
+    public void LightsBack(byte effect)
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (effect != 0 && EnsureOpen() && Get(IdEffect)[0] == 0) Set(IdEffect, effect);
+            }
+            catch (Exception) { Close(); }
+        }
+    }
+
+    /// <summary>Asks the QMK firmware to restart into the bootloader (for a firmware update). True if the request went out.</summary>
+    public bool JumpToBootloader()
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (!EnsureOpen()) return false;
+                var reply = Request(SetValue, CustomChannel, IdBootloader, (byte)'B', (byte)'O', (byte)'O', (byte)'T');
+                Close();
+                return reply[0] == SetValue;         // older firmware does not know the request and says so
+            }
+            catch (Exception) { Close(); return false; }
         }
     }
 
