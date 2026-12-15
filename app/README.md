@@ -14,3 +14,7 @@ Build and run:
     app\DuckyRgb\bin\Release\net10.0-windows\DuckyRgb.exe
 
 `--show` opens the popup at start.
+
+Install for daily use (so "Start with Windows" points at a stable place):
+
+    dotnet publish app/DuckyRgb -c Release -o "%LOCALAPPDATA%\Programs\DuckyRgb"
