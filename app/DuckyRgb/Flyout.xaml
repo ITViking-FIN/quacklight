@@ -103,6 +103,20 @@
                                     <TextBlock x:Name="TailText" Grid.Column="2" Text="100%" FontSize="19" FontWeight="SemiBold"
                                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
+                                <TextBlock Text="Scanner return speed (left to right)" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="58"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE72A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
+                                               Foreground="{StaticResource Text}"/>
+                                    <Slider x:Name="Return" Grid.Column="1" Minimum="50" Maximum="250" Margin="10,0,0,0"
+                                            SmallChange="5" LargeChange="25" ValueChanged="Return_ValueChanged"/>
+                                    <TextBlock x:Name="ReturnText" Grid.Column="2" Text="150%" FontSize="19" FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>

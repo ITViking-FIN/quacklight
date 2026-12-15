@@ -79,6 +79,7 @@ public partial class Flyout : Window
         Brightness.Value = Math.Round(_state.Brightness * 100 / 255.0);
         Speed.Value = Math.Round(_state.Speed * 100 / 255.0);
         Tail.Value = Math.Round(_state.ScannerTail * 100 / 255.0);
+        Return.Value = _state.ScannerReturn;
         Wheel.SetColor(_state.Hue * 360 / 256.0, _state.Sat / 255.0);
         _loading = false;
         UpdateLabels(connected);
@@ -95,6 +96,7 @@ public partial class Flyout : Window
         BrightnessText.Text = $"{Brightness.Value:0}%";
         SpeedText.Text = $"{Speed.Value:0}%";
         TailText.Text = $"{Tail.Value:0}%";
+        ReturnText.Text = $"{Return.Value:0}%";
         TailRow.Visibility = effect.Id == Keyboard.ScannerEffect ? Visibility.Visible : Visibility.Collapsed;
         UpdateTiles();
     }
@@ -155,6 +157,13 @@ public partial class Flyout : Window
     {
         if (_loading) return;
         _state.ScannerTail = (byte)Math.Round(Tail.Value * 255 / 100);
+        Send();
+    }
+
+    void Return_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading) return;
+        _state.ScannerReturn = (byte)Math.Round(Return.Value);
         Send();
     }
 

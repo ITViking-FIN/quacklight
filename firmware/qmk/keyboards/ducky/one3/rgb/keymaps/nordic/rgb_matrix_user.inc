@@ -60,19 +60,33 @@ static bool CYCLE_RIGHT_LEFT(effect_params_t* params) {
     return effect_runner_i(params, &CYCLE_RIGHT_LEFT_math);
 }
 
-// A bar of the chosen colour bouncing between the left and right edge. Each column lights fully when
-// the bar passes and then fades with time. scanner_tail (keymap.c) sets how long that takes: at 255,
-// when the bar reaches the far edge, the edge it started from is down to about 8 %.
+// A bar of the chosen colour bouncing between the right and left edge. Each column lights fully when
+// the bar passes and then fades with time. Settings (keymap.c):
+//   scanner_tail    how long the tail is: at 255, when the bar reaches the far edge, the edge it started
+//                   from is down to about 8 %.
+//   scanner_return  speed of the left-to-right pass, in percent of the right-to-left pass.
+// One full there-and-back always takes 256 time steps; the two passes share them out.
 extern uint8_t scanner_tail;
+extern uint8_t scanner_return;
+
+static int16_t scanner_fade(uint8_t age, uint16_t pass_time) {
+    uint16_t fade_time = (pass_time * scanner_tail) / 255 + 1; // age at which a column is down to 8 %
+    return 255 - (int16_t)(((uint16_t)age * 235) / fade_time);
+}
 
 static hsv_t SCANNER_math(hsv_t hsv, uint8_t i, uint8_t time) {
-    uint8_t column      = scale8(g_led_config.point[i].x, 145); // 0..127: when the bar passes, going right
-    uint8_t since_right = time - column;                        // time since the rightward pass
-    uint8_t since_left  = time - (uint8_t)(255 - column);       // time since the leftward pass
-    uint8_t age         = since_right < since_left ? since_right : since_left;
-    uint8_t fade_time   = scale8(128, scanner_tail) + 1;        // age at which a column is down to 8 %
-    int16_t v           = 255 - ((uint16_t)age * 235) / fade_time;
-    hsv.v               = scale8(hsv.v, v < 0 ? 0 : v);
+    uint16_t slow = (256u * scanner_return) / (100u + scanner_return); // duration of the right-to-left pass
+    uint16_t fast = 256 - slow;                                        // duration of the left-to-right pass
+    uint16_t x    = g_led_config.point[i].x > 224 ? 224 : g_led_config.point[i].x;
+
+    // the cycle starts at the left edge: left to right during [0, fast), right to left during [fast, 256)
+    uint8_t passed_right = (x * fast) / 224;
+    uint8_t passed_left  = fast + ((224 - x) * slow) / 224;
+
+    int16_t a = scanner_fade(time - passed_right, fast);
+    int16_t b = scanner_fade(time - passed_left, slow);
+    int16_t v = a > b ? a : b;
+    hsv.v     = scale8(hsv.v, v < 0 ? 0 : v);
     return hsv;
 }
 

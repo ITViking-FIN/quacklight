@@ -25,19 +25,31 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
-// Scanner effect: tail length. 255 = the tail spans the whole keyboard, smaller = shorter.
-// Set from the PC over VIA (custom channel 0, value 2) and kept in the user EEPROM word.
+// Scanner effect settings, set from the PC over VIA (custom channel 0) and kept in the user EEPROM word.
+//   value 2: tail length. 255 = the tail spans the whole keyboard, smaller = shorter.
+//   value 3: return speed in percent. The bar goes right to left at the effect speed and comes back
+//            left to right at this percentage of it (150 = half as fast again, as on KITT).
 #define SCANNER_TAIL_MIN 16
-uint8_t scanner_tail = 255;
+#define SCANNER_RETURN_MIN 50
+#define SCANNER_RETURN_MAX 250
+uint8_t scanner_tail   = 255;
+uint8_t scanner_return = 150;
+
+static void scanner_store(void) {
+    eeconfig_update_user(scanner_tail | (uint32_t)scanner_return << 8);
+}
 
 void keyboard_post_init_user(void) {
-    uint8_t stored = eeconfig_read_user() & 0xFF;
-    scanner_tail   = stored >= SCANNER_TAIL_MIN ? stored : 255;
+    uint32_t stored = eeconfig_read_user();
+    uint8_t  tail = stored & 0xFF, ret = (stored >> 8) & 0xFF;
+    scanner_tail   = tail >= SCANNER_TAIL_MIN ? tail : 255;
+    scanner_return = (ret >= SCANNER_RETURN_MIN && ret <= SCANNER_RETURN_MAX) ? ret : 150;
 }
 
 void eeconfig_init_user(void) {
-    scanner_tail = 255;
-    eeconfig_update_user(scanner_tail);
+    scanner_tail   = 255;
+    scanner_return = 150;
+    scanner_store();
 }
 
 #ifdef VIA_ENABLE
@@ -45,16 +57,24 @@ bool via_custom_value_command_user(uint8_t *data, uint8_t length) {
     // data = [ command_id, channel_id, value_id, value_data ]
     if (data[1] != id_custom_channel) return false;
     if (data[0] == id_custom_save) {
-        eeconfig_update_user(scanner_tail);
+        scanner_store();
         return true;
     }
-    if (data[2] != 2) return false;
+    uint8_t *setting = data[2] == 2 ? &scanner_tail : data[2] == 3 ? &scanner_return : NULL;
+    if (!setting) return false;
     if (data[0] == id_custom_set_value) {
-        scanner_tail = data[3] < SCANNER_TAIL_MIN ? SCANNER_TAIL_MIN : data[3];
+        uint8_t v = data[3];
+        if (data[2] == 2) {
+            if (v < SCANNER_TAIL_MIN) v = SCANNER_TAIL_MIN;
+        } else {
+            if (v < SCANNER_RETURN_MIN) v = SCANNER_RETURN_MIN;
+            if (v > SCANNER_RETURN_MAX) v = SCANNER_RETURN_MAX;
+        }
+        *setting = v;
         return true;
     }
     if (data[0] == id_custom_get_value) {
-        data[3] = scanner_tail;
+        data[3] = *setting;
         return true;
     }
     return false;
