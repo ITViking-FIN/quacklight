@@ -11,7 +11,7 @@ public partial class Flyout : Window
     readonly Keyboard _keyboard;
     readonly Settings _settings;
     LightState _state = new(1, 128, 0, 255, 127);
-    bool _loading;                 // true while the controls are being set from code
+    bool _loading = true;          // true while the controls are being set from code (and while the window is built)
     bool _dirty;                   // something changed since the popup opened
     readonly Dictionary<byte, (Border frame, Border picture, TextBlock label)> _tiles = [];
     DateTime _hiddenAt;
