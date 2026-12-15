@@ -8,3 +8,4 @@ firmware-stock/
 __pycache__/
 .remember/
 .superpowers/
+build/
