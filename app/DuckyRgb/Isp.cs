@@ -50,10 +50,21 @@ public sealed class Isp : IDisposable
         return null;
     }
 
-    public static Isp? Open()
+    /// <summary>
+    /// Opens the bootloader. Right after it appears on the bus Windows may still be setting it up, so this
+    /// keeps trying for a few seconds. Refuses if more than one keyboard is in update mode.
+    /// </summary>
+    public static Isp? Open(int waitSeconds = 5)
     {
-        var dev = Find();
-        return dev is not null && dev.TryOpen(out var stream) ? new Isp(stream) : null;
+        var clock = Stopwatch.StartNew();
+        do
+        {
+            var all = BootloaderIds.SelectMany(id => DeviceList.Local.GetHidDevices(id.vid, id.pid)).ToList();
+            if (all.Count > 1) throw new InvalidOperationException("More than one keyboard is in update mode. Unplug all but the one to update.");
+            if (all.Count == 1 && all[0].TryOpen(out var stream)) return new Isp(stream);
+            Thread.Sleep(250);
+        } while (clock.Elapsed.TotalSeconds < waitSeconds);
+        return null;
     }
 
     /// <summary>
