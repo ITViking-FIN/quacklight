@@ -1,0 +1,120 @@
+<Window x:Class="DuckyRgb.Flyout"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DuckyRgb"
+        Title="RGB Keyboard" Width="412" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="{StaticResource Text}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <!-- 16 px margin leaves room for the shadow -->
+    <Grid Margin="16,16,16,6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+        </Grid.RowDefinitions>
+
+        <Border x:Name="Card" Background="{StaticResource Panel}" BorderBrush="{StaticResource PanelBorder}"
+                BorderThickness="1" CornerRadius="24" Padding="24,22,24,10">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.45"/>
+            </Border.Effect>
+            <StackPanel>
+                <!-- header -->
+                <Grid Height="40">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Image x:Name="HeaderIcon" Width="40" Height="28" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="RGB Keyboard" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="Status" Text="Keyboard not found" FontSize="12"
+                                   Foreground="{StaticResource TextMuted}" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <ToggleButton x:Name="Power" Grid.Column="2" Style="{StaticResource Pill}" VerticalAlignment="Center"
+                                  Click="Power_Click" ToolTip="Lights on or off"/>
+                    <Rectangle Grid.Column="3" Width="1" Height="30" Fill="{StaticResource PanelBorder}" Margin="14,0,8,0"/>
+                    <Button x:Name="Gear" Grid.Column="4" Style="{StaticResource Flat}" Width="36" Height="36"
+                            Click="Gear_Click" ToolTip="Settings">
+                        <TextBlock Text="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="22"/>
+                    </Button>
+                </Grid>
+
+                <StackPanel x:Name="Controls">
+                    <local:ColorWheel x:Name="Wheel" Width="252" Height="252" Margin="0,20,0,16" Cursor="Cross"/>
+
+                    <!-- brightness -->
+                    <Grid Margin="2,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="34"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="58"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE706;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"
+                                   Foreground="{StaticResource Text}"/>
+                        <Slider x:Name="Brightness" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
+                                SmallChange="1" LargeChange="10" ValueChanged="Brightness_ValueChanged"/>
+                        <TextBlock x:Name="BrightnessText" Grid.Column="2" Text="70%" FontSize="19" FontWeight="SemiBold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- advanced -->
+                    <StackPanel x:Name="Advanced" Visibility="Collapsed" Margin="2,18,0,0">
+                        <TextBlock Text="Effect" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="36"/>
+                            </Grid.ColumnDefinitions>
+                            <RepeatButton Style="{StaticResource Flat}" Height="36" Click="PrevEffect_Click" Delay="400" Interval="160">
+                                <TextBlock Text="&#xE76B;" FontFamily="{StaticResource Icons}" FontSize="14"/>
+                            </RepeatButton>
+                            <Border Grid.Column="1" Background="{StaticResource Well}" CornerRadius="10" Height="36">
+                                <TextBlock x:Name="EffectName" Text="Solid colour" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <RepeatButton Grid.Column="2" Style="{StaticResource Flat}" Height="36" Click="NextEffect_Click" Delay="400" Interval="160">
+                                <TextBlock Text="&#xE76C;" FontFamily="{StaticResource Icons}" FontSize="14"/>
+                            </RepeatButton>
+                        </Grid>
+                        <TextBlock x:Name="EffectHint" Text="This effect uses its own colours." FontSize="12" Margin="0,6,0,0"
+                                   Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Visibility="Hidden"/>
+
+                        <TextBlock Text="Speed" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="34"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="58"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
+                                       Foreground="{StaticResource Text}"/>
+                            <Slider x:Name="Speed" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
+                                    SmallChange="1" LargeChange="10" ValueChanged="Speed_ValueChanged"/>
+                            <TextBlock x:Name="SpeedText" Grid.Column="2" Text="50%" FontSize="19" FontWeight="SemiBold"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+
+                <Rectangle Height="1" Fill="{StaticResource PanelBorder}" Margin="-4,18,-4,0"/>
+                <ToggleButton x:Name="AdvancedToggle" Style="{StaticResource Flat}" Height="44" Click="AdvancedToggle_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="AdvancedChevron" Text="&#xE70D;" FontFamily="{StaticResource Icons}" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,2,12,0"/>
+                        <TextBlock Text="Advanced options" FontSize="15"/>
+                    </StackPanel>
+                </ToggleButton>
+            </StackPanel>
+        </Border>
+
+        <!-- pointer towards the tray icon -->
+        <Path x:Name="Caret" Grid.Row="1" Data="M 0,0 L 14,13 L 28,0 Z" Fill="{StaticResource Panel}"
+              HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,-1,0,0"/>
+    </Grid>
+</Window>

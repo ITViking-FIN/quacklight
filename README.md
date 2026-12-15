@@ -18,7 +18,7 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 | Nordic ISO keyboard definition | done |
 | PC lighting control over VIA raw HID (colour, brightness, effect, speed) | done |
 | Per-key colours from the PC | not started |
-| Windows tray tool | not started |
+| Windows tray tool: on/off, colour, brightness, effect, speed | first version, in testing |
 
 ## The keyboard
 

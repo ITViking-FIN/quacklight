@@ -1,0 +1,54 @@
+using System.IO;
+using System.Text.Json;
+using Microsoft.Win32;
+
+namespace DuckyRgb;
+
+/// <summary>The few things the app remembers itself; the lighting itself lives in the keyboard.</summary>
+public sealed class Settings
+{
+    static readonly string FilePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DuckyRgb", "settings.json");
+
+    /// <summary>Effect to return to when the lights are switched back on.</summary>
+    public byte LastEffect { get; set; } = 1;
+    public bool AdvancedOpen { get; set; }
+
+    public static Settings Load()
+    {
+        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }
+        catch (Exception) { return new Settings(); }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch (Exception) { /* not worth interrupting the user for */ }
+    }
+}
+
+/// <summary>"Start with Windows" through the current user's Run key.</summary>
+public static class Autostart
+{
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "DuckyRgb";
+
+    public static bool IsEnabled
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            return key?.GetValue(Name) is string;
+        }
+    }
+
+    public static void Set(bool enabled)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+        if (enabled) key.SetValue(Name, $"\"{Environment.ProcessPath}\"");
+        else key.DeleteValue(Name, throwOnMissingValue: false);
+    }
+}

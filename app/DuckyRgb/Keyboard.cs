@@ -1,0 +1,177 @@
+using HidSharp;
+
+namespace DuckyRgb;
+
+/// <summary>Lighting state as the firmware stores it (all values 0-255).</summary>
+public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed);
+
+public record Effect(byte Id, string Name, bool UsesColor);
+
+/// <summary>
+/// Talks to the keyboard's QMK firmware over VIA raw HID (RGB Matrix channel).
+/// Writes are queued and sent from a worker thread; while a slider or the colour wheel is
+/// dragged only the newest value is sent.
+/// </summary>
+public sealed class Keyboard : IDisposable
+{
+    const int Vid = 0x3233, Pid = 0x2108;
+    const uint RawHidUsage = 0xFF600061;          // usage page 0xFF60, usage 0x61
+    const int Report = 32;
+    const byte GetProtocolVersion = 0x01, SetValue = 0x07, GetValue = 0x08, Save = 0x09;
+    const byte Channel = 3;                        // id_qmk_rgb_matrix_channel
+    const byte IdBrightness = 1, IdEffect = 2, IdSpeed = 3, IdColor = 4;
+
+    /// <summary>Effect ids as the firmware numbers them (enabled animations, in QMK's order).</summary>
+    public static readonly Effect[] Effects =
+    [
+        new(1, "Solid colour", true),
+        new(2, "Letters and modifiers", true),
+        new(3, "Gradient, top to bottom", true),
+        new(4, "Gradient, left to right", true),
+        new(5, "Breathing", true),
+        new(6, "Moving band, saturation", true),
+        new(7, "Moving band, brightness", true),
+        new(8, "Colour cycle", false),
+        new(9, "Rainbow wave", false),
+        new(10, "Rainbow wave, vertical", false),
+        new(11, "Rainbow chevron", false),
+        new(12, "Rainbow, outside in", false),
+        new(13, "Dual beacon", false),
+        new(14, "Rainbow beacon", false),
+        new(15, "Rainbow pinwheels", false),
+        new(16, "Raindrops", false),
+        new(17, "Hue breathing", true),
+        new(18, "Pixel rain", false),
+        new(19, "Typing heatmap", false),
+        new(20, "Reactive, simple", true),
+        new(21, "Reactive", true),
+        new(22, "Reactive, wide", true),
+        new(23, "Splash", false),
+        new(24, "Multi-splash", false),
+        new(25, "Solid splash", true),
+    ];
+
+    readonly object _gate = new();
+    readonly AutoResetEvent _wake = new(false);
+    readonly Thread _worker;
+    HidStream? _stream;
+    LightState? _pending;
+    bool _saveRequested, _stop;
+
+    public Keyboard()
+    {
+        _worker = new Thread(Work) { IsBackground = true, Name = "keyboard" };
+        _worker.Start();
+    }
+
+    /// <summary>Reads the current state, or null when the keyboard is not there or does not answer.</summary>
+    public LightState? Read()
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (!EnsureOpen()) return null;
+                byte b = Get(IdBrightness)[0], e = Get(IdEffect)[0], s = Get(IdSpeed)[0];
+                var c = Get(IdColor);
+                return new LightState(e, b, c[0], c[1], s);
+            }
+            catch (Exception) { Close(); return null; }
+        }
+    }
+
+    /// <summary>Queues a state to send. Only the newest queued state is sent.</summary>
+    public void Apply(LightState state)
+    {
+        lock (_gate) _pending = state;
+        _wake.Set();
+    }
+
+    /// <summary>Stores the current lighting in the keyboard so it survives a replug.</summary>
+    public void SaveToKeyboard()
+    {
+        lock (_gate) _saveRequested = true;
+        _wake.Set();
+    }
+
+    void Work()
+    {
+        LightState? sent = null;
+        while (true)
+        {
+            _wake.WaitOne();
+            if (_stop) return;
+            while (true)
+            {
+                LightState? next; bool save;
+                lock (_gate) { next = _pending; _pending = null; save = _saveRequested; _saveRequested = false; }
+                if (next is null && !save) break;
+                lock (_gate)
+                {
+                    try
+                    {
+                        if (!EnsureOpen()) { sent = null; continue; }
+                        if (next is { } n)
+                        {
+                            if (sent?.Effect != n.Effect) Set(IdEffect, n.Effect);
+                            if (sent?.Brightness != n.Brightness) Set(IdBrightness, n.Brightness);
+                            if (sent?.Speed != n.Speed) Set(IdSpeed, n.Speed);
+                            if (sent?.Hue != n.Hue || sent?.Sat != n.Sat) Set(IdColor, n.Hue, n.Sat);
+                            sent = n;
+                        }
+                        if (save) Request(Save, Channel);
+                    }
+                    catch (Exception) { Close(); sent = null; }
+                }
+            }
+        }
+    }
+
+    bool EnsureOpen()
+    {
+        if (_stream is not null) return true;
+        foreach (var dev in DeviceList.Local.GetHidDevices(Vid, Pid))
+        {
+            try
+            {
+                if (dev.GetMaxOutputReportLength() != Report + 1) continue;
+                bool raw = dev.GetReportDescriptor().DeviceItems
+                    .Any(i => i.Usages.GetAllValues().Contains(RawHidUsage));
+                if (!raw || !dev.TryOpen(out var s)) continue;
+                s.ReadTimeout = 1000;
+                s.WriteTimeout = 1000;
+                _stream = s;
+                Request(GetProtocolVersion);       // throws if this is not a VIA device
+                return true;
+            }
+            catch (Exception) { Close(); }
+        }
+        return false;
+    }
+
+    byte[] Get(byte id) => Request(GetValue, Channel, id)[3..5];
+
+    void Set(byte id, params byte[] data) => Request([SetValue, Channel, id, .. data]);
+
+    byte[] Request(params byte[] payload)
+    {
+        var buf = new byte[Report + 1];           // byte 0 is the report id
+        payload.CopyTo(buf, 1);
+        _stream!.Write(buf);
+        var reply = _stream.Read();
+        return reply[1..];
+    }
+
+    void Close()
+    {
+        try { _stream?.Dispose(); } catch (Exception) { }
+        _stream = null;
+    }
+
+    public void Dispose()
+    {
+        _stop = true;
+        _wake.Set();
+        lock (_gate) Close();
+    }
+}
