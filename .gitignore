@@ -1,0 +1,10 @@
+# local clones of other projects
+upstream/
+# Ducky's proprietary firmware images
+firmware-stock/
+*.bin
+# tooling
+.venv/
+__pycache__/
+.remember/
+.superpowers/
