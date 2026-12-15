@@ -44,63 +44,62 @@
                     </Button>
                 </Grid>
 
-                <StackPanel x:Name="Controls">
-                    <local:ColorWheel x:Name="Wheel" Width="252" Height="252" Margin="0,20,0,16" Cursor="Cross"/>
+                <Grid x:Name="Body">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="Controls" Width="330">
+                        <local:ColorWheel x:Name="Wheel" Width="252" Height="252" Margin="0,20,0,16" Cursor="Cross"/>
 
-                    <!-- brightness -->
-                    <Grid Margin="2,0,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="34"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="58"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE706;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"
-                                   Foreground="{StaticResource Text}"/>
-                        <Slider x:Name="Brightness" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
-                                SmallChange="1" LargeChange="10" ValueChanged="Brightness_ValueChanged"/>
-                        <TextBlock x:Name="BrightnessText" Grid.Column="2" Text="70%" FontSize="19" FontWeight="SemiBold"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                    </Grid>
-
-                    <!-- advanced -->
-                    <StackPanel x:Name="Advanced" Visibility="Collapsed" Margin="2,18,0,0">
-                        <TextBlock Text="Effect" FontSize="12" Foreground="{StaticResource TextMuted}"/>
-                        <Grid Margin="0,4,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                            </Grid.ColumnDefinitions>
-                            <RepeatButton Style="{StaticResource Flat}" Height="36" Click="PrevEffect_Click" Delay="400" Interval="160">
-                                <TextBlock Text="&#xE76B;" FontFamily="{StaticResource Icons}" FontSize="14"/>
-                            </RepeatButton>
-                            <Border Grid.Column="1" Background="{StaticResource Well}" CornerRadius="10" Height="36">
-                                <TextBlock x:Name="EffectName" Text="Solid colour" FontSize="14"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <RepeatButton Grid.Column="2" Style="{StaticResource Flat}" Height="36" Click="NextEffect_Click" Delay="400" Interval="160">
-                                <TextBlock Text="&#xE76C;" FontFamily="{StaticResource Icons}" FontSize="14"/>
-                            </RepeatButton>
-                        </Grid>
-                        <TextBlock x:Name="EffectHint" Text="This effect uses its own colours." FontSize="12" Margin="0,6,0,0"
-                                   Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Visibility="Hidden"/>
-
-                        <TextBlock Text="Speed" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
-                        <Grid>
+                        <!-- brightness -->
+                        <Grid Margin="2,0,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="34"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="58"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
+                            <TextBlock Text="&#xE706;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"
                                        Foreground="{StaticResource Text}"/>
-                            <Slider x:Name="Speed" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
-                                    SmallChange="1" LargeChange="10" ValueChanged="Speed_ValueChanged"/>
-                            <TextBlock x:Name="SpeedText" Grid.Column="2" Text="50%" FontSize="19" FontWeight="SemiBold"
+                            <Slider x:Name="Brightness" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
+                                    SmallChange="1" LargeChange="10" ValueChanged="Brightness_ValueChanged"/>
+                            <TextBlock x:Name="BrightnessText" Grid.Column="2" Text="70%" FontSize="19" FontWeight="SemiBold"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
+
+                        <!-- advanced -->
+                        <StackPanel x:Name="Advanced" Visibility="Collapsed" Margin="2,14,0,0">
+                            <TextBlock x:Name="EffectHint" Text="This effect uses its own colours." FontSize="12" Margin="0,0,0,0"
+                                       Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Visibility="Hidden"/>
+
+                            <TextBlock Text="Speed" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="58"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
+                                           Foreground="{StaticResource Text}"/>
+                                <Slider x:Name="Speed" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
+                                        SmallChange="1" LargeChange="10" ValueChanged="Speed_ValueChanged"/>
+                                <TextBlock x:Name="SpeedText" Grid.Column="2" Text="50%" FontSize="19" FontWeight="SemiBold"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+
+                    <!-- all effects, shown when "Advanced options" is open -->
+                    <Border x:Name="EffectsPane" Grid.Column="1" Visibility="Collapsed" Margin="28,18,0,0"
+                            BorderBrush="{StaticResource PanelBorder}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Lighting effects" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" MaxHeight="760">
+                                <WrapPanel x:Name="EffectGroups"/>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
 
                 <Rectangle Height="1" Fill="{StaticResource PanelBorder}" Margin="-4,18,-4,0"/>
                 <ToggleButton x:Name="AdvancedToggle" Style="{StaticResource Flat}" Height="44" Click="AdvancedToggle_Click">

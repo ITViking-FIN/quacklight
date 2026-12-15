@@ -13,6 +13,7 @@ public partial class Flyout : Window
     LightState _state = new(1, 128, 0, 255, 127);
     bool _loading;                 // true while the controls are being set from code
     bool _dirty;                   // something changed since the popup opened
+    readonly Dictionary<byte, (Border frame, Border picture, TextBlock label)> _tiles = [];
     DateTime _hiddenAt;
     System.Drawing.Point _anchor;  // where the tray icon was clicked, in screen pixels
 
@@ -26,6 +27,7 @@ public partial class Flyout : Window
         Deactivated += (_, _) => Close(save: true);
         SizeChanged += (_, _) => { if (IsVisible) Place(); };
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(save: true); };
+        BuildEffectTiles();
         SetAdvanced(_settings.AdvancedOpen);
         ShowState(connected: false);
     }
@@ -38,6 +40,7 @@ public partial class Flyout : Window
         if ((DateTime.UtcNow - _hiddenAt).TotalMilliseconds < 300) return;
         _anchor = cursor;
         _dirty = false;
+        FitWidth();
         Show();
         Place();
         Activate();
@@ -85,12 +88,12 @@ public partial class Flyout : Window
         bool on = _state.Effect != 0;
         Power.IsChecked = connected && on;
         var effect = CurrentEffect;
-        EffectName.Text = effect.Name;
         EffectHint.Visibility = effect.UsesColor ? Visibility.Hidden : Visibility.Visible;
         Controls.Opacity = connected && on ? 1 : 0.4;
         Wheel.Opacity = effect.UsesColor ? 1 : 0.45;
         BrightnessText.Text = $"{Brightness.Value:0}%";
         SpeedText.Text = $"{Speed.Value:0}%";
+        UpdateTiles();
     }
 
     /// <summary>The effect that is showing, or the one to return to while the lights are off.</summary>
@@ -145,17 +148,56 @@ public partial class Flyout : Window
         Send();
     }
 
-    void PrevEffect_Click(object sender, RoutedEventArgs e) => StepEffect(-1);
-    void NextEffect_Click(object sender, RoutedEventArgs e) => StepEffect(+1);
-
-    void StepEffect(int step)
+    void SelectEffect(Effect effect)
     {
-        var all = Keyboard.Effects;
-        int i = Array.IndexOf(all, CurrentEffect);
-        var next = all[((i + step) % all.Length + all.Length) % all.Length];
-        _settings.LastEffect = next.Id;
-        _state.Effect = next.Id;               // choosing an effect also switches the lights on
+        _settings.LastEffect = effect.Id;
+        _state.Effect = effect.Id;             // choosing an effect also switches the lights on
         Send();
+    }
+
+    /// <summary>Builds one tile per effect, grouped by type.</summary>
+    void BuildEffectTiles()
+    {
+        foreach (var group in Keyboard.Effects.GroupBy(e => e.Group))
+        {
+            var tiles = new WrapPanel();
+            foreach (var effect in group)
+            {
+                var picture = new Border { Width = 120, Height = 52, CornerRadius = new CornerRadius(10) };
+                var frame = new Border
+                {
+                    Child = picture, CornerRadius = new CornerRadius(13), BorderThickness = new Thickness(2),
+                    Padding = new Thickness(2), BorderBrush = Brushes.Transparent,
+                };
+                var label = new TextBlock { Text = effect.Name, FontSize = 12, Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+                var content = new StackPanel();
+                content.Children.Add(frame);
+                content.Children.Add(label);
+                var tile = new Button { Style = (Style)FindResource("Flat"), Content = content, Margin = new Thickness(0, 0, 6, 6), ToolTip = effect.Name };
+                tile.Click += (_, _) => SelectEffect(effect);
+                tiles.Children.Add(tile);
+                _tiles[effect.Id] = (frame, picture, label);
+            }
+            var block = new StackPanel { Margin = new Thickness(0, 0, 22, 8) };
+            // a group never grows wider than the pane, so its tiles wrap instead of being cut off
+            block.SetBinding(MaxWidthProperty, new System.Windows.Data.Binding("ActualWidth") { Source = EffectGroups });
+            block.Children.Add(new TextBlock { Text = group.Key, FontSize = 12, Foreground = (Brush)FindResource("TextMuted"), Margin = new Thickness(4, 0, 0, 4) });
+            block.Children.Add(tiles);
+            EffectGroups.Children.Add(block);
+        }
+    }
+
+    void UpdateTiles()
+    {
+        byte current = CurrentEffect.Id;
+        foreach (var effect in Keyboard.Effects)
+        {
+            var (frame, picture, label) = _tiles[effect.Id];
+            picture.Background = EffectPreview.Create(effect, Wheel.Hue, Wheel.Saturation);
+            bool selected = effect.Id == current;
+            frame.BorderBrush = selected ? (Brush)FindResource("Accent") : Brushes.Transparent;
+            label.Foreground = (Brush)FindResource(selected ? "Text" : "TextMuted");
+        }
     }
 
     void AdvancedToggle_Click(object sender, RoutedEventArgs e) => SetAdvanced(AdvancedToggle.IsChecked == true);
@@ -164,7 +206,8 @@ public partial class Flyout : Window
     {
         _settings.AdvancedOpen = open;
         AdvancedToggle.IsChecked = open;
-        Advanced.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        Advanced.Visibility = EffectsPane.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        FitWidth();
         AdvancedChevron.Text = open ? "" : "";
     }
 
@@ -179,6 +222,15 @@ public partial class Flyout : Window
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
         menu.IsOpen = true;
+    }
+
+    /// <summary>Compact popup, or a panel as wide as the screen allows when "Advanced options" is open.</summary>
+    void FitWidth()
+    {
+        const double compact = 412, widest = 1520;
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        double screen = System.Windows.Forms.Screen.FromPoint(_anchor).WorkingArea.Width / scale;
+        Width = _settings.AdvancedOpen ? Math.Min(screen, widest) : compact;
     }
 
     /// <summary>Puts the popup just above the taskbar, centred on the tray icon, with the pointer aimed at it.</summary>

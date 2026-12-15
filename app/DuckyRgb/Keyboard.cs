@@ -5,7 +5,7 @@ namespace DuckyRgb;
 /// <summary>Lighting state as the firmware stores it (all values 0-255).</summary>
 public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed);
 
-public record Effect(byte Id, string Name, bool UsesColor);
+public record Effect(byte Id, string Name, bool UsesColor, string Group);
 
 /// <summary>
 /// Talks to the keyboard's QMK firmware over VIA raw HID (RGB Matrix channel).
@@ -21,34 +21,34 @@ public sealed class Keyboard : IDisposable
     const byte Channel = 3;                        // id_qmk_rgb_matrix_channel
     const byte IdBrightness = 1, IdEffect = 2, IdSpeed = 3, IdColor = 4;
 
-    /// <summary>Effect ids as the firmware numbers them (enabled animations, in QMK's order).</summary>
+    /// <summary>Effects in display order. Ids are the firmware's (see tools/list-effects.py).</summary>
     public static readonly Effect[] Effects =
     [
-        new(1, "Solid colour", true),
-        new(2, "Letters and modifiers", true),
-        new(3, "Gradient, top to bottom", true),
-        new(4, "Gradient, left to right", true),
-        new(5, "Breathing", true),
-        new(6, "Moving band, saturation", true),
-        new(7, "Moving band, brightness", true),
-        new(8, "Colour cycle", false),
-        new(9, "Rainbow wave", false),
-        new(10, "Rainbow wave, vertical", false),
-        new(11, "Rainbow chevron", false),
-        new(12, "Rainbow, outside in", false),
-        new(13, "Dual beacon", false),
-        new(14, "Rainbow beacon", false),
-        new(15, "Rainbow pinwheels", false),
-        new(16, "Raindrops", false),
-        new(17, "Hue breathing", true),
-        new(18, "Pixel rain", false),
-        new(19, "Typing heatmap", false),
-        new(20, "Reactive, simple", true),
-        new(21, "Reactive", true),
-        new(22, "Reactive, wide", true),
-        new(23, "Splash", false),
-        new(24, "Multi-splash", false),
-        new(25, "Solid splash", true),
+        new(1, "Solid colour", true, "Static"),
+        new(2, "Letters / modifiers", true, "Static"),
+        new(3, "Gradient vertical", true, "Static"),
+        new(4, "Gradient horizontal", true, "Static"),
+        new(5, "Breathing", true, "Breathing"),
+        new(17, "Hue breathing", true, "Breathing"),
+        new(8, "Colour cycle", false, "Rainbow"),
+        new(9, "Rainbow wave", false, "Rainbow"),
+        new(10, "Rainbow vertical", false, "Rainbow"),
+        new(11, "Rainbow chevron", false, "Rainbow"),
+        new(12, "Rainbow outside-in", false, "Rainbow"),
+        new(14, "Rainbow beacon", false, "Rainbow"),
+        new(15, "Rainbow pinwheels", false, "Rainbow"),
+        new(6, "Band, saturation", true, "Wave"),
+        new(7, "Band, brightness", true, "Wave"),
+        new(13, "Dual beacon", true, "Wave"),
+        new(16, "Raindrops", true, "Rain"),
+        new(18, "Pixel rain", false, "Rain"),
+        new(20, "Reactive simple", true, "Reactive"),
+        new(21, "Reactive", true, "Reactive"),
+        new(22, "Reactive wide", true, "Reactive"),
+        new(19, "Typing heatmap", false, "Reactive"),
+        new(25, "Solid ripple", true, "Ripple"),
+        new(23, "Rainbow ripple", false, "Ripple"),
+        new(24, "Rainbow multi-ripple", false, "Ripple"),
     ];
 
     readonly object _gate = new();
