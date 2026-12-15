@@ -17,7 +17,7 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 | Flash QMK, map the two extra ISO keys and their LEDs | done |
 | Nordic ISO keyboard definition | done |
 | PC lighting control over VIA raw HID (colour, brightness, effect, speed) | done |
-| Per-key colours from the PC | not started |
+| Per-key colours from the PC (painting in the app) | first version, in testing |
 | Windows tray tool: on/off, colour, brightness, effect, speed | working |
 
 ## The keyboard

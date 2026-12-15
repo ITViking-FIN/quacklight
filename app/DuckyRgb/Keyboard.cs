@@ -20,13 +20,14 @@ public sealed class Keyboard : IDisposable
     const byte GetProtocolVersion = 0x01, SetValue = 0x07, GetValue = 0x08, Save = 0x09;
     const byte Channel = 3;                        // id_qmk_rgb_matrix_channel
     const byte IdBrightness = 1, IdEffect = 2, IdSpeed = 3, IdColor = 4;
-    const byte CustomChannel = 0, IdScannerTail = 2, IdScannerReturn = 3;   // this firmware's own settings (keymaps/nordic/keymap.c)
-    public const byte ScannerEffect = 29;
+    const byte CustomChannel = 0, IdScannerTail = 2, IdScannerReturn = 3, IdLedColors = 4, IdFillLeds = 5;   // this firmware's own settings (keymaps/nordic/keymap.c)
+    public const byte ScannerEffect = 29, PerKeyEffect = 30;
 
     /// <summary>Effects in display order. Ids are the firmware's (see tools/list-effects.py).</summary>
     public static readonly Effect[] Effects =
     [
         new(1, "Solid colour", true, "Static"),
+        new(30, "Per-key colours", true, "Static"),          // custom
         new(2, "Letters / modifiers", true, "Static"),
         new(3, "Gradient vertical", true, "Static"),
         new(4, "Gradient horizontal", true, "Static"),
@@ -63,6 +64,8 @@ public sealed class Keyboard : IDisposable
     HidStream? _stream;
     LightState? _pending;
     bool _saveRequested, _stop;
+    readonly Dictionary<int, (byte r, byte g, byte b)> _pendingLeds = [];
+    (byte r, byte g, byte b)? _pendingFill;
 
     public Keyboard()
     {
@@ -86,6 +89,42 @@ public sealed class Keyboard : IDisposable
             }
             catch (Exception) { Close(); return null; }
         }
+    }
+
+    /// <summary>Reads the per-key colours (r, g, b per LED), or null when that fails.</summary>
+    public (byte r, byte g, byte b)[]? ReadLeds(int count)
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (!EnsureOpen()) return null;
+                var leds = new (byte, byte, byte)[count];
+                for (int first = 0; first < count; first += 9)
+                {
+                    int n = Math.Min(9, count - first);
+                    var reply = Request(GetValue, CustomChannel, IdLedColors, (byte)first, (byte)n);
+                    if (reply[0] != GetValue) return null;          // firmware without per-key colours
+                    for (int i = 0; i < n; i++) leds[first + i] = (reply[5 + i * 3], reply[6 + i * 3], reply[7 + i * 3]);
+                }
+                return leds;
+            }
+            catch (Exception) { Close(); return null; }
+        }
+    }
+
+    /// <summary>Queues colours for single LEDs.</summary>
+    public void SetLeds(IEnumerable<int> leds, byte r, byte g, byte b)
+    {
+        lock (_gate) foreach (int led in leds) _pendingLeds[led] = (r, g, b);
+        _wake.Set();
+    }
+
+    /// <summary>Queues one colour for all LEDs.</summary>
+    public void FillLeds(byte r, byte g, byte b)
+    {
+        lock (_gate) { _pendingLeds.Clear(); _pendingFill = (r, g, b); }
+        _wake.Set();
     }
 
     /// <summary>Queues a state to send. Only the newest queued state is sent.</summary>
@@ -112,8 +151,13 @@ public sealed class Keyboard : IDisposable
             while (true)
             {
                 LightState? next; bool save;
-                lock (_gate) { next = _pending; _pending = null; save = _saveRequested; _saveRequested = false; }
-                if (next is null && !save) break;
+                (byte r, byte g, byte b)? fill; KeyValuePair<int, (byte r, byte g, byte b)>[] leds;
+                lock (_gate)
+                {
+                    next = _pending; _pending = null; save = _saveRequested; _saveRequested = false;
+                    fill = _pendingFill; _pendingFill = null; leds = [.. _pendingLeds]; _pendingLeds.Clear();
+                }
+                if (next is null && !save && fill is null && leds.Length == 0) break;
                 lock (_gate)
                 {
                     try
@@ -128,6 +172,13 @@ public sealed class Keyboard : IDisposable
                             if (sent?.ScannerTail != n.ScannerTail) Request(SetValue, CustomChannel, IdScannerTail, n.ScannerTail);
                             if (sent?.ScannerReturn != n.ScannerReturn) Request(SetValue, CustomChannel, IdScannerReturn, n.ScannerReturn);
                             sent = n;
+                        }
+                        if (fill is { } f) Request(SetValue, CustomChannel, IdFillLeds, f.r, f.g, f.b);
+                        foreach (var chunk in leds.Chunk(7))
+                        {
+                            byte[] packet = [SetValue, CustomChannel, IdLedColors, (byte)chunk.Length,
+                                .. chunk.SelectMany(l => new[] { (byte)l.Key, l.Value.r, l.Value.g, l.Value.b })];
+                            Request(packet);
                         }
                         if (save) { Request(Save, Channel); Request(Save, CustomChannel); }
                     }

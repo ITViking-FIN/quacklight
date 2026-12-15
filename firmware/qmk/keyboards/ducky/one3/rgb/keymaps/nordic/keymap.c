@@ -25,57 +25,111 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
-// Scanner effect settings, set from the PC over VIA (custom channel 0) and kept in the user EEPROM word.
-//   value 2: tail length. 255 = the tail spans the whole keyboard, smaller = shorter.
-//   value 3: return speed in percent. The bar goes left to right, and comes back right to left
-//            (towards Esc) at this percentage of that speed (150 = half as fast again, as on KITT).
+// ---------------------------------------------------------------------------------------------
+// Settings of this keymap's own effects. They are set from the PC over VIA (custom channel 0) and
+// kept in the EEPROM user datablock.
+//
+//   value 2  scanner tail length. 255 = the tail spans the whole keyboard, smaller = shorter.
+//   value 3  scanner return speed in percent. The bar goes left to right, and comes back right to
+//            left (towards Esc) at this percentage of that speed (150 = as on KITT).
+//   value 4  per-key colours, by LED index.
+//              set: [count, (led, r, g, b) x count], at most 7 per packet
+//              get: [first led, count], at most 9 per packet; the reply carries (r, g, b) x count
+//   value 5  set only: [r, g, b] for all LEDs.
+//   save     writes everything to the EEPROM.
+// ---------------------------------------------------------------------------------------------
 #define SCANNER_TAIL_MIN 16
 #define SCANNER_RETURN_MIN 50
 #define SCANNER_RETURN_MAX 250
+#define USER_CONFIG_MAGIC 0xD3
+
+typedef struct PACKED {
+    uint8_t magic; // USER_CONFIG_MAGIC once the block has been written
+    uint8_t scanner_tail;
+    uint8_t scanner_return;
+    uint8_t reserved;
+    uint8_t led[RGB_MATRIX_LED_COUNT][3]; // r, g, b
+} user_config_t;
+
+_Static_assert(sizeof(user_config_t) == EECONFIG_USER_DATA_SIZE, "EECONFIG_USER_DATA_SIZE in config.h must match user_config_t");
+
+static user_config_t user_config;
+
+// read by the effects in rgb_matrix_user.inc
 uint8_t scanner_tail   = 255;
 uint8_t scanner_return = 150;
+uint8_t (*const per_key_color)[3] = user_config.led;
 
-static void scanner_store(void) {
-    eeconfig_update_user(scanner_tail | (uint32_t)scanner_return << 8);
+static void user_config_defaults(void) {
+    user_config.magic          = USER_CONFIG_MAGIC;
+    user_config.scanner_tail   = 255;
+    user_config.scanner_return = 150;
+    for (uint8_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
+        user_config.led[i][0] = 0x8B; // violet
+        user_config.led[i][1] = 0x5C;
+        user_config.led[i][2] = 0xF6;
+    }
 }
 
 void keyboard_post_init_user(void) {
-    uint32_t stored = eeconfig_read_user();
-    uint8_t  tail = stored & 0xFF, ret = (stored >> 8) & 0xFF;
-    scanner_tail   = tail >= SCANNER_TAIL_MIN ? tail : 255;
-    scanner_return = (ret >= SCANNER_RETURN_MIN && ret <= SCANNER_RETURN_MAX) ? ret : 150;
-}
-
-void eeconfig_init_user(void) {
-    scanner_tail   = 255;
-    scanner_return = 150;
-    scanner_store();
+    eeconfig_read_user_datablock(&user_config, 0, sizeof(user_config));
+    if (user_config.magic != USER_CONFIG_MAGIC || user_config.scanner_tail < SCANNER_TAIL_MIN || user_config.scanner_return < SCANNER_RETURN_MIN || user_config.scanner_return > SCANNER_RETURN_MAX) {
+        user_config_defaults();
+    }
+    scanner_tail   = user_config.scanner_tail;
+    scanner_return = user_config.scanner_return;
 }
 
 #ifdef VIA_ENABLE
 bool via_custom_value_command_user(uint8_t *data, uint8_t length) {
     // data = [ command_id, channel_id, value_id, value_data ]
     if (data[1] != id_custom_channel) return false;
-    if (data[0] == id_custom_save) {
-        scanner_store();
+    uint8_t command = data[0], value = data[2], *arg = &data[3];
+
+    if (command == id_custom_save) {
+        user_config.scanner_tail   = scanner_tail;
+        user_config.scanner_return = scanner_return;
+        eeconfig_update_user_datablock(&user_config, 0, sizeof(user_config));
         return true;
     }
-    uint8_t *setting = data[2] == 2 ? &scanner_tail : data[2] == 3 ? &scanner_return : NULL;
-    if (!setting) return false;
-    if (data[0] == id_custom_set_value) {
-        uint8_t v = data[3];
-        if (data[2] == 2) {
-            if (v < SCANNER_TAIL_MIN) v = SCANNER_TAIL_MIN;
-        } else {
-            if (v < SCANNER_RETURN_MIN) v = SCANNER_RETURN_MIN;
-            if (v > SCANNER_RETURN_MAX) v = SCANNER_RETURN_MAX;
+    if (command == id_custom_set_value) {
+        switch (value) {
+            case 2:
+                scanner_tail = arg[0] < SCANNER_TAIL_MIN ? SCANNER_TAIL_MIN : arg[0];
+                return true;
+            case 3:
+                scanner_return = arg[0] < SCANNER_RETURN_MIN ? SCANNER_RETURN_MIN : arg[0] > SCANNER_RETURN_MAX ? SCANNER_RETURN_MAX : arg[0];
+                return true;
+            case 4: {
+                uint8_t count = arg[0] > 7 ? 7 : arg[0];
+                for (uint8_t n = 0; n < count; n++) {
+                    uint8_t *entry = &arg[1 + n * 4];
+                    if (entry[0] < RGB_MATRIX_LED_COUNT) memcpy(user_config.led[entry[0]], &entry[1], 3);
+                }
+                return true;
+            }
+            case 5:
+                for (uint8_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) memcpy(user_config.led[i], arg, 3);
+                return true;
         }
-        *setting = v;
-        return true;
+        return false;
     }
-    if (data[0] == id_custom_get_value) {
-        data[3] = *setting;
-        return true;
+    if (command == id_custom_get_value) {
+        switch (value) {
+            case 2:
+                arg[0] = scanner_tail;
+                return true;
+            case 3:
+                arg[0] = scanner_return;
+                return true;
+            case 4: {
+                uint8_t first = arg[0], count = arg[1] > 9 ? 9 : arg[1];
+                for (uint8_t n = 0; n < count; n++) {
+                    if (first + n < RGB_MATRIX_LED_COUNT) memcpy(&arg[2 + n * 3], user_config.led[first + n], 3);
+                }
+                return true;
+            }
+        }
     }
     return false;
 }

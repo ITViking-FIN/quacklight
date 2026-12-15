@@ -15,6 +15,7 @@ public static class EffectPreview
         Brush brush = effect.Id switch
         {
             1 => new SolidColorBrush(c),
+            30 => Dots(40, i => i % 3 == 0 ? c : ColorWheel.FromHsv(hue + 40 + i * 23, Math.Max(sat, 0.6), 1)),
             2 => Linear(0, [(c, 0), (c, 0.68), (shifted, 0.68), (shifted, 1)]),
             3 => Linear(90, [(c, 0), (shifted, 1)]),
             4 => Linear(0, [(c, 0), (shifted, 1)]),

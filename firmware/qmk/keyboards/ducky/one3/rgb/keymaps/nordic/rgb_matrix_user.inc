@@ -7,6 +7,7 @@ RGB_MATRIX_EFFECT(PINWHEEL_BLADES)
 RGB_MATRIX_EFFECT(BAND_VAL_REVERSE)
 RGB_MATRIX_EFFECT(CYCLE_RIGHT_LEFT)
 RGB_MATRIX_EFFECT(SCANNER)
+RGB_MATRIX_EFFECT(PER_KEY)
 
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
@@ -93,6 +94,20 @@ static hsv_t SCANNER_math(hsv_t hsv, uint8_t i, uint8_t time) {
 
 static bool SCANNER(effect_params_t* params) {
     return effect_runner_i(params, &SCANNER_math);
+}
+
+// Every LED in its own colour, as painted from the PC (per_key_color in keymap.c). The brightness
+// setting scales all of them.
+extern uint8_t (*const per_key_color)[3];
+
+static bool PER_KEY(effect_params_t* params) {
+    RGB_MATRIX_USE_LIMITS(led_min, led_max);
+    uint8_t v = rgb_matrix_config.hsv.v;
+    for (uint8_t i = led_min; i < led_max; i++) {
+        RGB_MATRIX_TEST_LED_FLAGS();
+        rgb_matrix_set_color(i, scale8(per_key_color[i][0], v), scale8(per_key_color[i][1], v), scale8(per_key_color[i][2], v));
+    }
+    return rgb_matrix_check_finished_leds(led_max);
 }
 
 #endif // RGB_MATRIX_CUSTOM_EFFECT_IMPLS

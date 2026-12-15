@@ -24,6 +24,8 @@ public partial class Flyout : Window
         _settings = settings;
         HeaderIcon.Source = KeyboardIcon.Create();
         Wheel.ColorChanged += (_, _) => OnWheelChanged();
+        Keys.KeyPainted += PaintKey;
+        Keys.ColorPicked += PickColor;
         Deactivated += (_, _) => Close(save: true);
         SizeChanged += (_, _) => { if (IsVisible) Place(); };
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(save: true); };
@@ -63,6 +65,8 @@ public partial class Flyout : Window
     async Task RefreshAsync()
     {
         var read = await Task.Run(_keyboard.Read);
+        var leds = read is null ? null : await Task.Run(() => _keyboard.ReadLeds(Keys.LedCount));
+        if (leds is not null) Keys.SetColors([.. leds.Select(l => Color.FromRgb(l.r, l.g, l.b))]);
         if (read is { } state)
         {
             _state = state;
@@ -97,6 +101,7 @@ public partial class Flyout : Window
         SpeedText.Text = $"{Speed.Value:0}%";
         TailText.Text = $"{Tail.Value:0}%";
         ReturnText.Text = $"{Return.Value:0}%";
+        Painter.Visibility = effect.Id == Keyboard.PerKeyEffect ? Visibility.Visible : Visibility.Collapsed;
         TailRow.Visibility = effect.Id == Keyboard.ScannerEffect ? Visibility.Visible : Visibility.Collapsed;
         UpdateTiles();
     }
@@ -165,6 +170,41 @@ public partial class Flyout : Window
         if (_loading) return;
         _state.ScannerReturn = (byte)Math.Round(Return.Value);
         Send();
+    }
+
+    Color BrushColor => Eraser.IsChecked == true ? Colors.Black : ColorWheel.FromHsv(Wheel.Hue, Wheel.Saturation, 1);
+
+    void PaintKey(KeyDef key)
+    {
+        var c = BrushColor;
+        foreach (int led in key.Leds) Keys.SetLed(led, c);
+        _keyboard.SetLeds(key.Leds, c.R, c.G, c.B);
+        _dirty = true;
+    }
+
+    /// <summary>Right-click on a key: move the wheel to that key's colour.</summary>
+    void PickColor(Color c)
+    {
+        double max = Math.Max(c.R, Math.Max(c.G, c.B)), min = Math.Min(c.R, Math.Min(c.G, c.B));
+        if (max == 0) return;                               // a dark key has no colour to pick up
+        double delta = max - min, hue = 0;
+        if (delta > 0)
+        {
+            hue = max == c.R ? 60 * ((c.G - c.B) / delta % 6) : max == c.G ? 60 * ((c.B - c.R) / delta + 2) : 60 * ((c.R - c.G) / delta + 4);
+        }
+        Wheel.SetColor(hue, delta / max);
+        Eraser.IsChecked = false;
+        OnWheelChanged();
+    }
+
+    void FillAll_Click(object sender, RoutedEventArgs e) => Fill(ColorWheel.FromHsv(Wheel.Hue, Wheel.Saturation, 1));
+    void ClearAll_Click(object sender, RoutedEventArgs e) => Fill(Colors.Black);
+
+    void Fill(Color c)
+    {
+        Keys.SetColors([.. Enumerable.Repeat(c, Keys.LedCount)]);
+        _keyboard.FillLeds(c.R, c.G, c.B);
+        _dirty = true;
     }
 
     void SelectEffect(Effect effect)

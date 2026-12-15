@@ -18,6 +18,7 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
+    <EmbeddedResource Include="layout.json" LogicalName="DuckyRgb.layout.json" />
   </ItemGroup>
 
 </Project>

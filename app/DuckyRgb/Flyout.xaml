@@ -125,8 +125,22 @@
                     <Border x:Name="EffectsPane" Grid.Column="1" Visibility="Collapsed" Margin="28,18,0,0"
                             BorderBrush="{StaticResource PanelBorder}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
                         <DockPanel>
+                            <!-- key painting, shown for the "Per-key colours" effect -->
+                            <StackPanel x:Name="Painter" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,6,0,0">
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="Key colours" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                        <ToggleButton x:Name="Eraser" Style="{StaticResource ChipToggle}" Content="Eraser" ToolTip="Paint keys dark instead of coloured"/>
+                                        <Button Style="{StaticResource Chip}" Content="Fill all" Click="FillAll_Click" ToolTip="Give every key the wheel colour"/>
+                                        <Button Style="{StaticResource Chip}" Content="Clear all" Click="ClearAll_Click" ToolTip="Switch every key off"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <local:KeyboardView x:Name="Keys" MaxWidth="1000" HorizontalAlignment="Left" Cursor="Hand"/>
+                                <TextBlock Text="Click or drag across keys to paint them with the wheel colour. Right-click a key to pick up its colour."
+                                           FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
                             <TextBlock DockPanel.Dock="Top" Text="Lighting effects" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" MaxHeight="760">
+                            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" MaxHeight="840">
                                 <WrapPanel x:Name="EffectGroups"/>
                             </ScrollViewer>
                         </DockPanel>
