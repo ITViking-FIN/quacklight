@@ -31,3 +31,16 @@
   into the stock firmware and reports `DK-V1.16-251110`. The restore path is proven on this unit.
 - QMK build of the unmodified ANSI port: 34,192 bytes,
   SHA-256 `8b11546ea34128c7fe04d4dae083dacc9145ab0f6776c569309f16aaff1ebd95`, `NUC126_CONFIG_ENABLED FALSE`.
+
+## 2026-12-15: QMK on the Nordic board
+
+- The unmodified ANSI build runs on the Nordic ISO board; only the two ISO keys were dead.
+- The ISO keys are at matrix (3,12) (key left of Enter, `KC_NUHS`) and (4,1) (key right of Left Shift,
+  `KC_NUBS`), as expected. Their LEDs (slots 0x3c and 0x41) were already in the port's LED map and light up.
+  Enter is at (3,13) as on ANSI.
+- Fn + Esc (`QK_BOOT`) enters the bootloader without unplugging; `isp.py flash --wait` picks it up.
+- With `VIA_ENABLE = yes` the firmware exposes raw HID on USB interface 1 (usage page 0xFF60, usage 0x61) and
+  answers VIA protocol version 13. Image size 38,500 bytes.
+- `tools/via_rgb.py` reads and sets brightness, effect, speed and colour (hue, saturation) through VIA's
+  RGB Matrix channel (channel 3; value ids 1 brightness, 2 effect, 3 speed, 4 colour). Setting solid colour
+  (effect 1), hue 183, saturation 160, brightness 178 was read back correctly.

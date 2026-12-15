@@ -14,9 +14,10 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 | Extract a verified stock v1.16 image for restoring | done |
 | Build the upstream QMK port (full-size ANSI) | done |
 | Test restore: bootloader via D+L, flash stock over stock | done |
-| Flash QMK, map the two extra ISO keys and their LEDs | not started |
-| Nordic ISO keyboard definition | not started |
-| PC lighting protocol (raw HID) in the firmware | not started |
+| Flash QMK, map the two extra ISO keys and their LEDs | done |
+| Nordic ISO keyboard definition | done |
+| PC lighting control over VIA raw HID (colour, brightness, effect, speed) | done |
+| Per-key colours from the PC | not started |
 | Windows tray tool | not started |
 
 ## The keyboard
@@ -35,8 +36,7 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 - Bootloader tools by mdmower: [ducky-one3-isp](https://github.com/mdmower/ducky-one3-isp)
 
 In the ANSI port the matrix positions row 3 / column 12 and row 4 / column 1 are unused. Those are the expected
-places for the two keys an ISO board adds (the key left of Enter and the key right of Left Shift). This is a
-hypothesis until it is tested on the board.
+places for the two keys an ISO board adds (the key left of Enter and the key right of Left Shift). Testing on the board confirmed both.
 
 ## Safety
 
