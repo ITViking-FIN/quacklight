@@ -57,6 +57,15 @@ public sealed class KeyboardView : FrameworkElement
     /// <summary>A key was right-clicked: the app should take over its colour.</summary>
     public event Action<Color>? ColorPicked;
 
+    /// <summary>Shows the keyboard dark with only the keys of the given labels lit (for instructions).</summary>
+    public void Highlight(Color color, params string[] labels)
+    {
+        _colors = new Color[_layout.LedCount];
+        foreach (var key in _layout.Keys.Where(k => labels.Contains(k.Label)))
+            foreach (int led in key.Leds) _colors[led] = color;
+        InvalidateVisual();
+    }
+
     public Color[] GetColors() => (Color[])_colors.Clone();
 
     public void SetColors(Color[] colors)

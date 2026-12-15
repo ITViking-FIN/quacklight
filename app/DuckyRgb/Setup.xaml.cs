@@ -54,6 +54,7 @@ public partial class Setup : Window
             case Page.Mode:
                 _sawUnplugged = false;
                 Shortcut.Visibility = _startedOnQmk ? Visibility.Visible : Visibility.Collapsed;
+                Diagram.Highlight(Color.FromRgb(0x8B, 0x5C, 0xF6), "D", "L");
                 ModeStatus.Text = _startedOnQmk ? "Waiting for Fn + Esc, or for you to unplug the keyboard…" : "Waiting for you to unplug the keyboard…";
                 Next.IsEnabled = false;
                 break;
