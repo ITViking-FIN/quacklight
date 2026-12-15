@@ -64,7 +64,7 @@ static bool CYCLE_RIGHT_LEFT(effect_params_t* params) {
 // the bar passes and then fades with time. Settings (keymap.c):
 //   scanner_tail    how long the tail is: at 255, when the bar reaches the far edge, the edge it started
 //                   from is down to about 8 %.
-//   scanner_return  speed of the left-to-right pass, in percent of the right-to-left pass.
+//   scanner_return  speed of the right-to-left pass (towards Esc), in percent of the left-to-right pass.
 // One full there-and-back always takes 256 time steps; the two passes share them out.
 extern uint8_t scanner_tail;
 extern uint8_t scanner_return;
@@ -75,16 +75,17 @@ static int16_t scanner_fade(uint8_t age, uint16_t pass_time) {
 }
 
 static hsv_t SCANNER_math(hsv_t hsv, uint8_t i, uint8_t time) {
-    uint16_t slow = (256u * scanner_return) / (100u + scanner_return); // duration of the right-to-left pass
-    uint16_t fast = 256 - slow;                                        // duration of the left-to-right pass
+    uint16_t slow = (256u * scanner_return) / (100u + scanner_return); // duration of the left-to-right pass
+    uint16_t fast = 256 - slow;                                        // duration of the right-to-left pass
     uint16_t x    = g_led_config.point[i].x > 224 ? 224 : g_led_config.point[i].x;
+    x             = 224 - x;                                           // measure from the right edge
 
-    // the cycle starts at the left edge: left to right during [0, fast), right to left during [fast, 256)
-    uint8_t passed_right = (x * fast) / 224;
-    uint8_t passed_left  = fast + ((224 - x) * slow) / 224;
+    // the cycle starts at the right edge: right to left during [0, fast), left to right during [fast, 256)
+    uint8_t passed_left  = (x * fast) / 224;
+    uint8_t passed_right = fast + ((224 - x) * slow) / 224;
 
-    int16_t a = scanner_fade(time - passed_right, fast);
-    int16_t b = scanner_fade(time - passed_left, slow);
+    int16_t a = scanner_fade(time - passed_left, fast);
+    int16_t b = scanner_fade(time - passed_right, slow);
     int16_t v = a > b ? a : b;
     hsv.v     = scale8(hsv.v, v < 0 ? 0 : v);
     return hsv;

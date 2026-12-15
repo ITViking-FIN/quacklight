@@ -103,7 +103,7 @@
                                     <TextBlock x:Name="TailText" Grid.Column="2" Text="100%" FontSize="19" FontWeight="SemiBold"
                                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock Text="Scanner return speed (left to right)" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                                <TextBlock Text="Scanner return speed (right to left)" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="34"/>

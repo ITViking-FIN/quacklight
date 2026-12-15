@@ -27,8 +27,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // Scanner effect settings, set from the PC over VIA (custom channel 0) and kept in the user EEPROM word.
 //   value 2: tail length. 255 = the tail spans the whole keyboard, smaller = shorter.
-//   value 3: return speed in percent. The bar goes right to left at the effect speed and comes back
-//            left to right at this percentage of it (150 = half as fast again, as on KITT).
+//   value 3: return speed in percent. The bar goes left to right, and comes back right to left
+//            (towards Esc) at this percentage of that speed (150 = half as fast again, as on KITT).
 #define SCANNER_TAIL_MIN 16
 #define SCANNER_RETURN_MIN 50
 #define SCANNER_RETURN_MAX 250
