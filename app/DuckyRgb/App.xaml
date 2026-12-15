@@ -35,6 +35,28 @@
             </Style.Triggers>
         </Style>
 
+        <!-- dark text box -->
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bg" Background="{StaticResource Well}" BorderBrush="{StaticResource PanelBorder}"
+                                BorderThickness="1" CornerRadius="10" Padding="10,6">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- small rounded button -->
         <Style x:Key="Chip" TargetType="ButtonBase">
             <Setter Property="Foreground" Value="{StaticResource Text}"/>

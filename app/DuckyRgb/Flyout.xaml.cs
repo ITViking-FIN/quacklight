@@ -30,6 +30,7 @@ public partial class Flyout : Window
         SizeChanged += (_, _) => { if (IsVisible) Place(); };
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(save: true); };
         BuildEffectTiles();
+        ShowProfiles();
         SetAdvanced(_settings.AdvancedOpen);
         ShowState(connected: false);
     }
@@ -170,6 +171,81 @@ public partial class Flyout : Window
         if (_loading) return;
         _state.ScannerReturn = (byte)Math.Round(Return.Value);
         Send();
+    }
+
+    // ---- profiles -------------------------------------------------------------------------
+
+    void ShowProfiles()
+    {
+        var profiles = ProfileStore.All();
+        ProfileList.Children.Clear();
+        NoProfiles.Visibility = profiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var profile in profiles)
+        {
+            var apply = new Button
+            {
+                Style = (Style)FindResource("Flat"), Content = profile.Name, FontSize = 12, Padding = new Thickness(12, 5, 4, 6),
+                Foreground = (Brush)FindResource("Text"), ToolTip = "Apply this profile",
+            };
+            apply.Click += (_, _) => { ApplyProfile(profile); ProfileName.Text = profile.Name; };
+
+            // delete asks once more: the first click turns the cross into "Delete?"
+            var remove = new Button { Style = (Style)FindResource("Flat"), FontSize = 11, Padding = new Thickness(4, 5, 10, 6), ToolTip = "Delete this profile" };
+            void Reset() => remove.Content = new TextBlock { Text = "\uE711", FontFamily = (FontFamily)FindResource("Icons"), FontSize = 9 };
+            Reset();
+            remove.Click += (_, _) =>
+            {
+                if (remove.Content is string) { ProfileStore.Delete(profile); ShowProfiles(); }
+                else remove.Content = "Delete?";
+            };
+            remove.MouseLeave += (_, _) => Reset();
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(apply);
+            row.Children.Add(remove);
+            ProfileList.Children.Add(new Border
+            {
+                Child = row, Background = (Brush)FindResource("Track"), CornerRadius = new CornerRadius(13), Margin = new Thickness(0, 0, 6, 6),
+            });
+        }
+    }
+
+    /// <summary>Sends a profile to the keyboard and shows it in the controls.</summary>
+    public void ApplyProfile(Profile profile)
+    {
+        _state = profile.State;
+        if (_state.Effect != 0) _settings.LastEffect = _state.Effect;
+        var leds = profile.LedColors();
+        if (leds.Length == Keys.LedCount)
+        {
+            Keys.SetColors([.. leds.Select(l => Color.FromRgb(l.r, l.g, l.b))]);
+            foreach (var group in leds.Select((c, i) => (c, i)).GroupBy(x => x.c, x => x.i))
+                _keyboard.SetLeds(group, group.Key.r, group.Key.g, group.Key.b);
+        }
+        _keyboard.Apply(_state);
+        if (IsVisible)
+        {
+            _dirty = true;                     // stored in the keyboard when the popup closes
+            ShowState(connected: true);
+        }
+        else
+        {
+            _keyboard.SaveToKeyboard();
+        }
+    }
+
+    void SaveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        string name = ProfileStore.CleanName(ProfileName.Text);
+        if (name.Length == 0) { ProfileName.Focus(); return; }
+        ProfileStore.Save(Profile.From(name, _state, Keys.GetColors().Select(c => (c.R, c.G, c.B))));
+        ProfileName.Text = name;
+        ShowProfiles();
+    }
+
+    void ProfileName_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) { SaveProfile_Click(sender, e); e.Handled = true; }
     }
 
     Color BrushColor => Eraser.IsChecked == true ? Colors.Black : ColorWheel.FromHsv(Wheel.Hue, Wheel.Saturation, 1);

@@ -18,3 +18,7 @@ Build and run:
 Install for daily use (so "Start with Windows" points at a stable place):
 
     dotnet publish app/DuckyRgb -c Release -o "%LOCALAPPDATA%\Programs\DuckyRgb"
+
+Profiles: a profile is a complete lighting setup (effect, its settings, and the per-key colours), saved as
+one JSON file in `%AppData%\DuckyRgb\profiles`. Save and apply them in the wide panel, or apply one from the
+tray icon's right-click menu.

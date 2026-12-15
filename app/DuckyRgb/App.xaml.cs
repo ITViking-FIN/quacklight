@@ -22,6 +22,15 @@ public partial class App : Application
 
         var menu = new WinForms.ContextMenuStrip();
         menu.Items.Add("Open", null, (_, _) => _flyout.Toggle(WinForms.Cursor.Position));
+        var profiles = new WinForms.ToolStripMenuItem("Profiles");
+        menu.Items.Add(profiles);
+        menu.Opening += (_, _) =>
+        {
+            profiles.DropDownItems.Clear();
+            foreach (var profile in ProfileStore.All())
+                profiles.DropDownItems.Add(profile.Name, null, (_, _) => _flyout.ApplyProfile(profile));
+            profiles.Enabled = profiles.DropDownItems.Count > 0;
+        };
         var autostart = new WinForms.ToolStripMenuItem("Start with Windows") { CheckOnClick = true };
         autostart.Click += (_, _) => Autostart.Set(autostart.Checked);
         menu.Opening += (_, _) => autostart.Checked = Autostart.IsEnabled;

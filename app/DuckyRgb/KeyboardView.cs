@@ -57,6 +57,8 @@ public sealed class KeyboardView : FrameworkElement
     /// <summary>A key was right-clicked: the app should take over its colour.</summary>
     public event Action<Color>? ColorPicked;
 
+    public Color[] GetColors() => (Color[])_colors.Clone();
+
     public void SetColors(Color[] colors)
     {
         _colors = (Color[])colors.Clone();

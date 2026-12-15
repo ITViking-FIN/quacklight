@@ -118,6 +118,17 @@
                                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                             </StackPanel>
+
+                            <!-- profiles saved on this PC -->
+                            <TextBlock Text="Profiles" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,16,0,6"/>
+                            <WrapPanel x:Name="ProfileList"/>
+                            <TextBlock x:Name="NoProfiles" Text="None saved yet." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6"/>
+                            <DockPanel Margin="0,2,0,0">
+                                <Button x:Name="SaveProfile" DockPanel.Dock="Right" Style="{StaticResource Chip}" Content="Save"
+                                        Click="SaveProfile_Click" ToolTip="Save the current lighting under this name"/>
+                                <TextBox x:Name="ProfileName" Style="{StaticResource Input}" MaxLength="32" KeyDown="ProfileName_KeyDown"
+                                         ToolTip="Name for the current lighting; an existing name is replaced"/>
+                            </DockPanel>
                         </StackPanel>
                     </StackPanel>
 
