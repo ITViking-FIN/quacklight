@@ -37,6 +37,7 @@ public sealed class Keyboard : IDisposable
         new(12, "Rainbow outside-in", false, "Rainbow"),
         new(14, "Rainbow beacon", false, "Rainbow"),
         new(15, "Rainbow pinwheels", false, "Rainbow"),
+        new(26, "Pinwheel blades", false, "Rainbow"),      // custom effect, keymaps/nordic/rgb_matrix_user.inc
         new(6, "Band, saturation", true, "Wave"),
         new(7, "Band, brightness", true, "Wave"),
         new(13, "Dual beacon", true, "Wave"),

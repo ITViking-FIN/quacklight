@@ -30,6 +30,7 @@ public static class EffectPreview
             12 => Radial(0.5, 0.5, Rainbow()),
             14 => Radial(0.2, 0.5, Rainbow()),
             15 => Linear(-35, Rainbow(2)),
+            26 => Linear(-35, [(Colors.Red, 0), (Dark, 0.12), (Colors.Yellow, 0.25), (Colors.Lime, 0.38), (Dark, 0.5), (Colors.Cyan, 0.62), (Colors.Blue, 0.75), (Dark, 0.88), (Colors.Magenta, 1)]),
             16 => Dots(11, i => ColorWheel.FromHsv(hue + (i % 4) * 45, Math.Max(sat, 0.5), 1)),
             18 => Dots(18, i => ColorWheel.FromHsv(i * 67, 1, 1)),
             20 => Radial(0.5, 0.5, [(c, 0), (c, 0.12), (Dark, 0.28)]),

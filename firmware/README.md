@@ -10,3 +10,6 @@ Changes made here:
 - `keymaps/nordic`: keymap for the Nordic ISO board, with `KC_NUHS` and `KC_NUBS` on those two keys.
 
 Build with `tools/wsl-build-qmk.sh nordic` inside WSL; the image lands in `build/`.
+
+- `keymaps/nordic/rgb_matrix_user.inc`: custom effects, numbered after the built-in ones. Effect 26,
+  "pinwheel blades", is QMK's rainbow pinwheels with three dark blades per wheel.
