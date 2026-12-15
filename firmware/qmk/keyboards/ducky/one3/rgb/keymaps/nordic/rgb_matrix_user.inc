@@ -60,13 +60,15 @@ static bool CYCLE_RIGHT_LEFT(effect_params_t* params) {
     return effect_runner_i(params, &CYCLE_RIGHT_LEFT_math);
 }
 
-// A bar of the chosen colour bouncing between the left and right edge, with a fading tail behind it.
+// A bar of the chosen colour bouncing between the left and right edge. Each column lights fully when
+// the bar passes and then fades with time: when the bar reaches the far edge, the edge it started
+// from is down to about 8 %. The tail therefore spans the whole keyboard and stays behind at the turn.
 static hsv_t SCANNER_math(hsv_t hsv, uint8_t i, uint8_t time) {
-    bool    moving_right = time < 128;
-    int16_t head         = scale8(triwave8(time), 240) - 8; // a little past both edges, so the end keys light fully
-    int16_t d            = g_led_config.point[i].x - head;
-    bool    behind       = moving_right ? d < 0 : d > 0;
-    int16_t v            = 255 - abs(d) * (behind ? 4 : 20);
+    uint8_t column       = scale8(g_led_config.point[i].x, 145); // 0..127: when the bar passes, going right
+    uint8_t since_right  = time - column;                        // time since the rightward pass
+    uint8_t since_left   = time - (uint8_t)(255 - column);       // time since the leftward pass
+    uint8_t age          = since_right < since_left ? since_right : since_left;
+    int16_t v            = 255 - (age * 235) / 128;
     hsv.v                = scale8(hsv.v, v < 0 ? 0 : v);
     return hsv;
 }
