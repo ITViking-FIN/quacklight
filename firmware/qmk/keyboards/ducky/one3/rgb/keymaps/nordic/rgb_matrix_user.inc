@@ -4,6 +4,9 @@
 // Extra lighting effects for this keymap. They are numbered after QMK's built-in effects.
 
 RGB_MATRIX_EFFECT(PINWHEEL_BLADES)
+RGB_MATRIX_EFFECT(BAND_VAL_REVERSE)
+RGB_MATRIX_EFFECT(CYCLE_RIGHT_LEFT)
+RGB_MATRIX_EFFECT(SCANNER)
 
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
@@ -34,6 +37,42 @@ static bool PINWHEEL_BLADES(effect_params_t* params) {
         rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
     }
     return rgb_matrix_check_finished_leds(led_max);
+}
+
+// QMK's "band val" (a bar of the chosen colour sweeping left to right), going right to left.
+static hsv_t BAND_VAL_REVERSE_math(hsv_t hsv, uint8_t i, uint8_t time) {
+    int16_t v = hsv.v - abs(scale8(g_led_config.point[i].x, 228) + 28 - (uint8_t)(255 - time)) * 8;
+    hsv.v     = scale8(v < 0 ? 0 : v, hsv.v);
+    return hsv;
+}
+
+static bool BAND_VAL_REVERSE(effect_params_t* params) {
+    return effect_runner_i(params, &BAND_VAL_REVERSE_math);
+}
+
+// QMK's "cycle left right" (rainbow wave), going right to left.
+static hsv_t CYCLE_RIGHT_LEFT_math(hsv_t hsv, uint8_t i, uint8_t time) {
+    hsv.h = g_led_config.point[i].x + time;
+    return hsv;
+}
+
+static bool CYCLE_RIGHT_LEFT(effect_params_t* params) {
+    return effect_runner_i(params, &CYCLE_RIGHT_LEFT_math);
+}
+
+// A bar of the chosen colour bouncing between the left and right edge, with a fading tail behind it.
+static hsv_t SCANNER_math(hsv_t hsv, uint8_t i, uint8_t time) {
+    bool    moving_right = time < 128;
+    int16_t head         = scale8(triwave8(time), 240) - 8; // a little past both edges, so the end keys light fully
+    int16_t d            = g_led_config.point[i].x - head;
+    bool    behind       = moving_right ? d < 0 : d > 0;
+    int16_t v            = 255 - abs(d) * (behind ? 4 : 20);
+    hsv.v                = scale8(hsv.v, v < 0 ? 0 : v);
+    return hsv;
+}
+
+static bool SCANNER(effect_params_t* params) {
+    return effect_runner_i(params, &SCANNER_math);
 }
 
 #endif // RGB_MATRIX_CUSTOM_EFFECT_IMPLS

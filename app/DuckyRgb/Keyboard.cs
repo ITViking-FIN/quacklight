@@ -32,6 +32,7 @@ public sealed class Keyboard : IDisposable
         new(17, "Hue breathing", true, "Breathing"),
         new(8, "Colour cycle", false, "Rainbow"),
         new(9, "Rainbow wave", false, "Rainbow"),
+        new(28, "Rainbow wave, reverse", false, "Rainbow"),   // custom
         new(10, "Rainbow vertical", false, "Rainbow"),
         new(11, "Rainbow chevron", false, "Rainbow"),
         new(12, "Rainbow outside-in", false, "Rainbow"),
@@ -39,7 +40,9 @@ public sealed class Keyboard : IDisposable
         new(15, "Rainbow pinwheels", false, "Rainbow"),
         new(26, "Pinwheel blades", false, "Rainbow"),      // custom effect, keymaps/nordic/rgb_matrix_user.inc
         new(6, "Band, saturation", true, "Wave"),
-        new(7, "Band, brightness", true, "Wave"),
+        new(7, "Sweep right", true, "Wave"),
+        new(27, "Sweep left", true, "Wave"),                  // custom
+        new(29, "Scanner", true, "Wave"),                     // custom
         new(13, "Dual beacon", true, "Wave"),
         new(16, "Raindrops", true, "Rain"),
         new(18, "Pixel rain", false, "Rain"),
