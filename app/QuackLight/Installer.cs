@@ -79,6 +79,15 @@ public static class Installer
                 File.Copy(self, InstalledExe, true);     // the released single-file program
             }
         }
+        // the licence texts that belong with the program
+        const string prefix = "QuackLight.licence.";
+        var assembly = typeof(Installer).Assembly;
+        foreach (string name in assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix)))
+        {
+            using var text = assembly.GetManifestResourceStream(name)!;
+            using var file = File.Create(Path.Combine(InstallDir, name[prefix.Length..]));
+            text.CopyTo(file);
+        }
 
         CreateShortcut();
         using (var key = Registry.CurrentUser.CreateSubKey(UninstallKey))
@@ -109,7 +118,7 @@ public static class Installer
         try { File.Delete(Shortcut); } catch (Exception) { }
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
         // this program cannot delete its own running file: a short-lived command prompt does it afterwards
-        Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 /nobreak >nul & rmdir /s /q \"{InstallDir}\"")
+        Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping -n 3 127.0.0.1 >nul & rmdir /s /q \"{InstallDir}\"")
         {
             CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath(),
         });

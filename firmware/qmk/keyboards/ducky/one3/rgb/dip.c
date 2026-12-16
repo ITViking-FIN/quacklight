@@ -71,6 +71,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 
 #ifdef VIA_ENABLE
 // VIA custom channel 0, value 1 (read only): raw DIP row levels, bit n = DIP n+1.
+// Added by the QuackLight project (the rest of this file is doombadroid's port, unchanged):
 // Keymaps can add their own values (ids 2 and up) by defining via_custom_value_command_user()
 // and returning true for the commands they handle.
 __attribute__((weak)) bool via_custom_value_command_user(uint8_t *data, uint8_t length) {

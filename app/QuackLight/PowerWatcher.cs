@@ -5,11 +5,13 @@ namespace QuackLight;
 
 /// <summary>
 /// Tells the app when the keyboard lights should go dark and when they should come back:
-/// the displays switching off or on, the PC going to sleep or waking, and Windows shutting down.
+/// the displays switching off or on, and the PC going to sleep or waking.
+/// Shutdown is left to the firmware, which goes dark by itself when the PC stops talking to it; switching
+/// the lights off here would also leave them off through a restart, until this tool runs again.
 /// </summary>
 public sealed class PowerWatcher : IDisposable
 {
-    const int WM_POWERBROADCAST = 0x0218, WM_ENDSESSION = 0x0016;
+    const int WM_POWERBROADCAST = 0x0218;
     const int PBT_APMSUSPEND = 0x0004, PBT_APMRESUMESUSPEND = 0x0007, PBT_POWERSETTINGCHANGE = 0x8013;
     static Guid ConsoleDisplayState = new("6FE69556-704A-47A0-8F24-C28D936FDA47");
 
@@ -21,7 +23,7 @@ public sealed class PowerWatcher : IDisposable
 
     public PowerWatcher()
     {
-        // a hidden top-level window: those receive the power and shutdown messages
+        // a hidden top-level window: those receive the power messages
         _window = new HwndSource(new HwndSourceParameters("QuackLight.Power") { Width = 0, Height = 0, WindowStyle = unchecked((int)0x80000000) });
         _window.AddHook(WndProc);
         _registration = RegisterPowerSettingNotification(_window.Handle, ref ConsoleDisplayState, 0);
@@ -45,10 +47,6 @@ public sealed class PowerWatcher : IDisposable
                     }
                     break;
             }
-        }
-        else if (msg == WM_ENDSESSION && wParam != IntPtr.Zero)
-        {
-            LightsWanted?.Invoke(false);                                // shutting down or signing out
         }
         return IntPtr.Zero;
     }

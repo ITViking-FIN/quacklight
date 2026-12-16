@@ -16,7 +16,7 @@ RGB_MATRIX_EFFECT(PER_KEY)
 static bool PINWHEEL_BLADES(effect_params_t* params) {
     RGB_MATRIX_USE_LIMITS(led_min, led_max);
 
-    uint16_t time      = scale16by8(g_rgb_timer, rgb_matrix_config.speed / 4);
+    uint16_t time      = scale16by8(g_rgb_timer, qadd8(rgb_matrix_config.speed / 4, 1)); // never 0: the effect would stand still
     int8_t   cos_value = cos8(time) - 128;
     int8_t   sin_value = sin8(time) - 128;
 

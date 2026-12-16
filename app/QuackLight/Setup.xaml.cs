@@ -23,6 +23,8 @@ public partial class Setup : Window
     bool _modelConfirmed;          // seen as a One 3 RGB in normal mode, or confirmed by the user
     bool _startedOnQmk;            // it already runs this project's firmware: Fn + Esc is a shortcut into update mode
     bool _sawUnplugged, _busy, _flashed, _skipFirmware;
+    bool _reachedFlashPage;        // the wizard itself saw the keyboard in update mode
+    volatile bool _eraseStarted;   // from here on the keyboard's firmware is incomplete until a flash succeeds
 
     public Setup()
     {
@@ -59,6 +61,7 @@ public partial class Setup : Window
                 Next.IsEnabled = false;
                 break;
             case Page.Flash:
+                _reachedFlashPage = true;
                 _ = PrepareFlashAsync();
                 break;
             case Page.App:
@@ -202,6 +205,7 @@ public partial class Setup : Window
                 using var isp = Isp.Open() ?? throw new InvalidOperationException("The keyboard in update mode could not be opened.");
                 var chip = isp.Identify();
                 if (chip != _chip || Isp.Problems(chip, _firmware!).Count > 0) throw new InvalidOperationException("The keyboard changed since it was checked.");
+                _eraseStarted = true;
                 isp.Flash(_firmware!, (done, total) => Dispatcher.BeginInvoke(() => FlashProgress.Value = (double)done / total));
                 isp.RunFirmware();
             });
@@ -223,8 +227,11 @@ public partial class Setup : Window
         {
             FlashWarning.Visibility = Visibility.Hidden;
             FlashStatus.Text = "The installation did not finish.";
-            FlashDetail.Text = ex.Message + "\n\nThe keyboard is still in update mode and can be updated again: “Try again” repeats the installation. " +
-                               "If that keeps failing, the project page explains how to put Ducky's firmware back.";
+            FlashDetail.Text = ex.Message + "\n\n" + (_eraseStarted
+                ? "The keyboard's firmware is now incomplete, so it cannot start normally. Leave it plugged in and choose “Try again”. " +
+                  "If it was unplugged, hold D and L while plugging it in again, then choose “Try again”. " +
+                  "If that keeps failing, the project page explains how to put Ducky's firmware back."
+                : "Nothing has been changed on the keyboard. “Try again” repeats the installation; unplugging it and plugging it in again brings it back as it was.");
             Next.Content = "Try again";
             Next.IsEnabled = true;
         }
@@ -286,9 +293,11 @@ public partial class Setup : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         if (_busy && FlashWarning.Visibility == Visibility.Visible) e.Cancel = true;      // never close in the middle of writing
-        if (!e.Cancel && !_flashed)
+        if (!e.Cancel && _reachedFlashPage && !_eraseStarted)
         {
-            // leaving before anything was written: start the keyboard's firmware again if it is waiting in update mode
+            // Leaving before anything was written: start the keyboard's firmware again if it is waiting in update mode.
+            // Never once the erase has begun: an incomplete firmware must not be started, the keyboard stays in
+            // update mode for the next attempt.
             try { using var isp = Isp.Open(waitSeconds: 0); isp?.RunFirmware(); } catch (Exception) { }
         }
         base.OnClosing(e);

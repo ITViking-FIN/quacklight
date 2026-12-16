@@ -16,10 +16,13 @@ public partial class App : Application
     PowerWatcher? _power;
     GameWatcher? _games;
     Settings _settings = new();
+    int _lightsBackTries;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // An error in a click or timer handler must not take the tray icon away without a word: note it and carry on.
+        DispatcherUnhandledException += (_, a) => { Settings.LogError(a.Exception); a.Handled = true; };
         // do not keep the folder this was started from in use (it could not be renamed or removed meanwhile)
         try { Environment.CurrentDirectory = Path.GetTempPath(); } catch (Exception) { }
 
@@ -98,15 +101,22 @@ public partial class App : Application
         {
             if (!on)
             {
-                if (!_settings.FollowDisplay || _settings.PowerOffEffect != 0) return;
+                _lightsBackTries = 0;
+                if (!_settings.FollowDisplay) return;
                 byte effect = _keyboard.LightsOut();
-                if (effect == 0) return;                // they were off already: nothing to bring back later
+                if (effect == 0) return;                // off already (by the user, or by us before): keep what we remembered
                 _settings.PowerOffEffect = effect;
             }
             else
             {
                 if (_settings.PowerOffEffect == 0) return;
-                _keyboard.LightsBack(_settings.PowerOffEffect);
+                if (!_keyboard.LightsBack(_settings.PowerOffEffect))
+                {
+                    // right after a resume the keyboard may not be back on the bus yet: keep the effect and try again
+                    if (++_lightsBackTries <= 10) Task.Delay(3000).ContinueWith(_ => OnLightsWanted(true));
+                    return;
+                }
+                _lightsBackTries = 0;
                 _settings.PowerOffEffect = 0;
             }
             _settings.Save();

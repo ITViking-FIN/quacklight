@@ -26,6 +26,11 @@
     <!-- the firmware the installer wizard puts on the keyboard; build it first with tools/wsl-build-qmk.sh nordic -->
     <EmbeddedResource Include="..\..\build\ducky_one3_rgb_nordic.bin" LogicalName="QuackLight.firmware.bin"
                       Condition="Exists('..\..\build\ducky_one3_rgb_nordic.bin')" />
+    <!-- licence texts, written next to the installed program -->
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="QuackLight.licence.LICENSE.txt" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="QuackLight.licence.THIRD-PARTY-NOTICES.txt" />
+    <EmbeddedResource Include="..\..\LICENSES\GPL-3.0.txt" LogicalName="QuackLight.licence.GPL-3.0.txt" />
+    <EmbeddedResource Include="..\..\LICENSES\Apache-2.0.txt" LogicalName="QuackLight.licence.Apache-2.0.txt" />
   </ItemGroup>
 
 </Project>

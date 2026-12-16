@@ -1,4 +1,5 @@
 // Copyright 2026 doombadroid (@doombadroid)
+// Copyright 2026 the QuackLight authors (ISO keys, lighting settings over VIA, per-key colours)
 // Nordic ISO variant: adds the two ISO keys (matrix 3,12 and 4,1).
 // SPDX-License-Identifier: GPL-2.0-or-later
 

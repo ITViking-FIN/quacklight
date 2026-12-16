@@ -61,6 +61,7 @@ public sealed class GameWatcher
     async Task CheckAsync()
     {
         if (_busy || _settings.AppProfiles.Count == 0 && _activeApp is null) return;
+        if (_settings.PowerOffEffect != 0) return;      // lights are off for the display: a snapshot now would remember "off"
         string? app = ForegroundApp();
         if (app is null || app.Equals(Process.GetCurrentProcess().ProcessName, StringComparison.OrdinalIgnoreCase)) return;
 

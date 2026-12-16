@@ -64,6 +64,7 @@ public sealed class Keyboard : IDisposable
     readonly Thread _worker;
     HidStream? _stream;
     LightState? _pending;
+    LightState? _sent;             // what the keyboard is known to have; null = unknown, send everything
     bool _saveRequested, _stop;
     readonly Dictionary<int, (byte r, byte g, byte b)> _pendingLeds = [];
     (byte r, byte g, byte b)? _pendingFill;
@@ -74,73 +75,85 @@ public sealed class Keyboard : IDisposable
         _worker.Start();
     }
 
-    /// <summary>Reads the current state, or null when the keyboard is not there or does not answer.</summary>
-    public LightState? Read()
+    /// <summary>
+    /// Runs a request sequence under the lock. A handle that went stale (replug, sleep) only shows when
+    /// it is used, so a failure closes it and the sequence is tried once more on a fresh one.
+    /// Returns null when the keyboard is not there or does not answer.
+    /// </summary>
+    T? Try<T>(Func<T> requests) where T : struct
     {
         lock (_gate)
         {
-            try
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                if (!EnsureOpen()) return null;
-                byte b = Get(IdBrightness)[0], e = Get(IdEffect)[0], s = Get(IdSpeed)[0];
-                var c = Get(IdColor);
-                var tail = Request(GetValue, CustomChannel, IdScannerTail);
-                var ret = Request(GetValue, CustomChannel, IdScannerReturn);
-                return new LightState(e, b, c[0], c[1], s, tail[0] == GetValue ? tail[3] : (byte)255, ret[0] == GetValue ? ret[3] : (byte)150);
+                try
+                {
+                    if (!EnsureOpen()) return null;
+                    Drain();
+                    return requests();
+                }
+                catch (Exception) { Close(); }
             }
-            catch (Exception) { Close(); return null; }
+            return null;
         }
     }
+
+    /// <summary>
+    /// Throws away replies that are already waiting: Windows also queues the replies to other programs'
+    /// requests here, and an old one that happens to match would be taken for the answer to a new request.
+    /// </summary>
+    void Drain()
+    {
+        _stream!.ReadTimeout = 1;
+        try { for (int i = 0; i < 64; i++) _stream.Read(); }
+        catch (TimeoutException) { }
+        finally { _stream.ReadTimeout = 1000; }
+    }
+
+    /// <summary>Reads the current state, or null when the keyboard is not there or does not answer.</summary>
+    public LightState? Read() => Try(() =>
+    {
+        byte b = Get(IdBrightness)[0], e = Get(IdEffect)[0], s = Get(IdSpeed)[0];
+        var c = Get(IdColor);
+        var tail = Request(GetValue, CustomChannel, IdScannerTail);
+        var ret = Request(GetValue, CustomChannel, IdScannerReturn);
+        var state = new LightState(e, b, c[0], c[1], s, tail[0] == GetValue ? tail[3] : (byte)255, ret[0] == GetValue ? ret[3] : (byte)150);
+        _sent = state;
+        return state;
+    });
 
     /// <summary>Switches the lights off without storing that. Returns the effect that was showing, or 0 if they were off already or the keyboard is not there.</summary>
-    public byte LightsOut()
+    public byte LightsOut() => Try(() =>
     {
-        lock (_gate)
-        {
-            try
-            {
-                if (!EnsureOpen()) return 0;
-                byte effect = Get(IdEffect)[0];
-                if (effect != 0) Set(IdEffect, 0);
-                return effect;
-            }
-            catch (Exception) { Close(); return 0; }
-        }
-    }
+        byte effect = Get(IdEffect)[0];
+        if (effect != 0) Set(IdEffect, 0);
+        _sent = null;
+        return effect;
+    }) ?? 0;
 
-    /// <summary>Brings back the effect that LightsOut switched off.</summary>
-    public void LightsBack(byte effect)
+    /// <summary>Brings back the effect that LightsOut switched off. False when the keyboard did not answer.</summary>
+    public bool LightsBack(byte effect) => Try(() =>
     {
-        lock (_gate)
-        {
-            try
-            {
-                if (effect != 0 && EnsureOpen() && Get(IdEffect)[0] == 0) Set(IdEffect, effect);
-            }
-            catch (Exception) { Close(); }
-        }
-    }
+        if (effect != 0 && Get(IdEffect)[0] == 0) Set(IdEffect, effect);
+        _sent = null;
+        return true;
+    }) ?? false;
 
     /// <summary>Reads the per-key colours (r, g, b per LED), or null when that fails.</summary>
     public (byte r, byte g, byte b)[]? ReadLeds(int count)
     {
-        lock (_gate)
+        var leds = new (byte, byte, byte)[count];
+        return Try(() =>
         {
-            try
+            for (int first = 0; first < count; first += 9)
             {
-                if (!EnsureOpen()) return null;
-                var leds = new (byte, byte, byte)[count];
-                for (int first = 0; first < count; first += 9)
-                {
-                    int n = Math.Min(9, count - first);
-                    var reply = Request(GetValue, CustomChannel, IdLedColors, (byte)first, (byte)n);
-                    if (reply[0] != GetValue) return null;          // firmware without per-key colours
-                    for (int i = 0; i < n; i++) leds[first + i] = (reply[5 + i * 3], reply[6 + i * 3], reply[7 + i * 3]);
-                }
-                return leds;
+                int n = Math.Min(9, count - first);
+                var reply = Request(GetValue, CustomChannel, IdLedColors, (byte)first, (byte)n);
+                if (reply[0] != GetValue) return false;             // firmware without per-key colours
+                for (int i = 0; i < n; i++) leds[first + i] = (reply[5 + i * 3], reply[6 + i * 3], reply[7 + i * 3]);
             }
-            catch (Exception) { Close(); return null; }
-        }
+            return true;
+        }) == true ? leds : null;
     }
 
     /// <summary>Queues colours for single LEDs.</summary>
@@ -173,7 +186,6 @@ public sealed class Keyboard : IDisposable
 
     void Work()
     {
-        LightState? sent = null;
         while (true)
         {
             _wake.WaitOne();
@@ -190,29 +202,35 @@ public sealed class Keyboard : IDisposable
                 if (next is null && !save && fill is null && leds.Length == 0) break;
                 lock (_gate)
                 {
-                    try
+                    // as in Try: a stale handle fails on first use, so try once more on a fresh one
+                    for (int attempt = 0; attempt < 2; attempt++)
                     {
-                        if (!EnsureOpen()) { sent = null; continue; }
-                        if (next is { } n)
+                        try
                         {
-                            if (sent?.Effect != n.Effect) Set(IdEffect, n.Effect);
-                            if (sent?.Brightness != n.Brightness) Set(IdBrightness, n.Brightness);
-                            if (sent?.Speed != n.Speed) Set(IdSpeed, n.Speed);
-                            if (sent?.Hue != n.Hue || sent?.Sat != n.Sat) Set(IdColor, n.Hue, n.Sat);
-                            if (sent?.ScannerTail != n.ScannerTail) Request(SetValue, CustomChannel, IdScannerTail, n.ScannerTail);
-                            if (sent?.ScannerReturn != n.ScannerReturn) Request(SetValue, CustomChannel, IdScannerReturn, n.ScannerReturn);
-                            sent = n;
+                            if (!EnsureOpen()) break;
+                            if (next is { } n)
+                            {
+                                // only what differs from what the keyboard is known to have
+                                if (_sent?.Effect != n.Effect) Set(IdEffect, n.Effect);
+                                if (_sent?.Brightness != n.Brightness) Set(IdBrightness, n.Brightness);
+                                if (_sent?.Speed != n.Speed) Set(IdSpeed, n.Speed);
+                                if (_sent?.Hue != n.Hue || _sent?.Sat != n.Sat) Set(IdColor, n.Hue, n.Sat);
+                                if (_sent?.ScannerTail != n.ScannerTail) Request(SetValue, CustomChannel, IdScannerTail, n.ScannerTail);
+                                if (_sent?.ScannerReturn != n.ScannerReturn) Request(SetValue, CustomChannel, IdScannerReturn, n.ScannerReturn);
+                                _sent = n;
+                            }
+                            if (fill is { } f) Request(SetValue, CustomChannel, IdFillLeds, f.r, f.g, f.b);
+                            foreach (var chunk in leds.Chunk(7))
+                            {
+                                byte[] packet = [SetValue, CustomChannel, IdLedColors, (byte)chunk.Length,
+                                    .. chunk.SelectMany(l => new[] { (byte)l.Key, l.Value.r, l.Value.g, l.Value.b })];
+                                Request(packet);
+                            }
+                            if (save) { Request(Save, Channel); Request(Save, CustomChannel); }
+                            break;
                         }
-                        if (fill is { } f) Request(SetValue, CustomChannel, IdFillLeds, f.r, f.g, f.b);
-                        foreach (var chunk in leds.Chunk(7))
-                        {
-                            byte[] packet = [SetValue, CustomChannel, IdLedColors, (byte)chunk.Length,
-                                .. chunk.SelectMany(l => new[] { (byte)l.Key, l.Value.r, l.Value.g, l.Value.b })];
-                            Request(packet);
-                        }
-                        if (save) { Request(Save, Channel); Request(Save, CustomChannel); }
+                        catch (Exception) { Close(); }
                     }
-                    catch (Exception) { Close(); sent = null; }
                 }
             }
         }
@@ -269,6 +287,7 @@ public sealed class Keyboard : IDisposable
     {
         try { _stream?.Dispose(); } catch (Exception) { }
         _stream = null;
+        _sent = null;                  // a replugged keyboard is back at what it has stored
     }
 
     public void Dispose()

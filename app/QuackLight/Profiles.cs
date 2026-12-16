@@ -27,10 +27,19 @@ public sealed class Profile
         Leds = string.Concat(leds.Select(l => $"{l.r:X2}{l.g:X2}{l.b:X2}")),
     };
 
+    /// <summary>The file this profile was loaded from (its name need not match the profile's name).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? SourceFile { get; set; }
+
+    /// <summary>The per-key colours; none if the text is not valid (a hand-edited file).</summary>
     public (byte r, byte g, byte b)[] LedColors()
     {
-        byte[] rgb = Convert.FromHexString(Leds.AsSpan(0, Leds.Length / 6 * 6));
-        return [.. rgb.Chunk(3).Select(c => (c[0], c[1], c[2]))];
+        try
+        {
+            byte[] rgb = Convert.FromHexString(Leds.AsSpan(0, Leds.Length / 6 * 6));
+            return [.. rgb.Chunk(3).Select(c => (c[0], c[1], c[2]))];
+        }
+        catch (FormatException) { return []; }
     }
 }
 
@@ -50,7 +59,7 @@ public static class ProfileStore
         {
             try
             {
-                if (JsonSerializer.Deserialize<Profile>(File.ReadAllText(file)) is { Name.Length: > 0 } p) list.Add(p);
+                if (JsonSerializer.Deserialize<Profile>(File.ReadAllText(file)) is { Name.Length: > 0 } p) { p.SourceFile = file; list.Add(p); }
             }
             catch (Exception) { /* skip a file that is not a profile */ }
         }
@@ -67,7 +76,7 @@ public static class ProfileStore
 
     public static void Delete(Profile profile)
     {
-        var path = PathFor(profile.Name);
+        var path = profile.SourceFile ?? PathFor(profile.Name);
         if (File.Exists(path)) File.Delete(path);
     }
 

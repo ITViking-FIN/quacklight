@@ -12,6 +12,7 @@ public partial class Flyout : Window
     readonly Settings _settings;
     LightState _state = new(1, 128, 0, 255, 127);
     bool _loading = true;          // true while the controls are being set from code (and while the window is built)
+    bool _ledsKnown;               // the painted picture shows the keyboard's real per-key colours
     bool _dirty;                   // something changed since the popup opened
     readonly Dictionary<byte, (Border frame, Border picture, TextBlock label)> _tiles = [];
     DateTime _hiddenAt;
@@ -67,6 +68,7 @@ public partial class Flyout : Window
     {
         var read = await Task.Run(_keyboard.Read);
         var leds = read is null ? null : await Task.Run(() => _keyboard.ReadLeds(Keys.LedCount));
+        _ledsKnown = leds is not null;
         if (leds is not null) Keys.SetColors([.. leds.Select(l => Color.FromRgb(l.r, l.g, l.b))]);
         if (read is { } state)
         {
@@ -195,7 +197,7 @@ public partial class Flyout : Window
             Reset();
             remove.Click += (_, _) =>
             {
-                if (remove.Content is string) { ProfileStore.Delete(profile); ShowProfiles(); }
+                if (remove.Content is string) { DeleteProfile(profile); ShowProfiles(); }
                 else remove.Content = "Delete?";
             };
             remove.MouseLeave += (_, _) => Reset();
@@ -255,6 +257,7 @@ public partial class Flyout : Window
         var leds = profile.LedColors();
         if (leds.Length == Keys.LedCount)
         {
+            _ledsKnown = true;
             Keys.SetColors([.. leds.Select(l => Color.FromRgb(l.r, l.g, l.b))]);
             foreach (var group in leds.Select((c, i) => (c, i)).GroupBy(x => x.c, x => x.i))
                 _keyboard.SetLeds(group, group.Key.r, group.Key.g, group.Key.b);
@@ -271,11 +274,28 @@ public partial class Flyout : Window
         }
     }
 
+    void DeleteProfile(Profile profile)
+    {
+        try { ProfileStore.Delete(profile); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }     // still listed, so the user sees it
+        // links to a profile that is gone would never apply again
+        foreach (var app in _settings.AppProfiles.Where(l => l.Value.Equals(profile.Name, StringComparison.OrdinalIgnoreCase)).Select(l => l.Key).ToList())
+            _settings.AppProfiles.Remove(app);
+        _settings.Save();
+    }
+
     void SaveProfile_Click(object sender, RoutedEventArgs e)
     {
         string name = ProfileStore.CleanName(ProfileName.Text);
         if (name.Length == 0) { ProfileName.Focus(); return; }
-        ProfileStore.Save(Profile.From(name, _state, Keys.GetColors().Select(c => (c.R, c.G, c.B))));
+        // without a successful read the picture is not the keyboard's colours: then the profile carries none
+        var leds = _ledsKnown ? Keys.GetColors().Select(c => (c.R, c.G, c.B)) : [];
+        try { ProfileStore.Save(Profile.From(name, _state, leds)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, "The profile could not be saved: " + ex.Message, "QuackLight", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         ProfileName.Text = name;
         ShowProfiles();
     }

@@ -27,7 +27,7 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 |---|---|
 | Ducky One 3 RGB, full-size, Nordic ISO | developed and tested on this one |
 | Ducky One 3 RGB, full-size, other ISO layouts and ANSI | should work (same board); key labels in the painting view are Nordic |
-| Other One 3 models (TKL, SF, Mini, non-RGB) | not supported; the setup refuses them |
+| Other One 3 models (TKL, SF, Mini, non-RGB) | not supported; the setup refuses them when it sees them in normal mode |
 
 ## Installing
 
@@ -55,7 +55,7 @@ and is not part of this repository.
 | Custom effects and their settings | working |
 | Per-key colours and painting | working |
 | Profiles on the PC | working |
-| Lights follow the displays | working for display-off and sleep; hibernate and shutdown not yet tested |
+| Lights follow the displays | working for display-off and sleep; hibernate not yet tested. At shutdown the firmware goes dark by itself when the PC stops talking to it |
 | Profiles per app | working |
 | Setup wizard: pages, app install, uninstall entry | tested |
 | Setup wizard: installing the firmware | working, from Ducky's firmware (D + L) and from this firmware (Fn + Esc) |
@@ -75,8 +75,13 @@ and is not part of this repository.
 
 - The bootloader lives in a separate flash area that nothing here writes. Holding **D + L** while plugging in
   the keyboard always reaches it, whatever firmware is installed.
-- The wizard writes firmware only after it has seen the keyboard identify itself as a full-size One 3 RGB, has
-  recognised the chip, and has checked the chip's boot settings. It never changes those settings.
+- The wizard writes firmware only after it has recognised the chip and checked the chip's boot settings; it never
+  changes those settings. Normally it has also seen the keyboard identify itself as a full-size One 3 RGB first.
+  A keyboard that is already in update mode when the wizard starts cannot say which model it is: the wizard then
+  asks you to confirm the model yourself, and the chip check alone does not tell One 3 models apart. Do not
+  confirm for any other keyboard.
+- If an installation fails part-way, the keyboard stays in update mode and the wizard offers to try again; it
+  never starts an incomplete firmware.
 - Never build the firmware with `NUC126_CONFIG_ENABLED TRUE`: it rewrites the boot settings and disables the
   D + L recovery.
 - Every firmware update resets what the keyboard has stored. Apply a profile to get the lighting back.
@@ -117,4 +122,8 @@ The tray popup follows a design mock-up supplied by the project's owner (`docs/d
 
 ## Licence
 
-GPL-2.0-or-later, like QMK and ducky-one3-isp. See `LICENSE`.
+The source code in this repository is GPL-2.0-or-later, like QMK and ducky-one3-isp. See `LICENSE`.
+
+The released setup program also contains ChibiOS (GPL-3.0) and HidSharp (Apache-2.0), so as a whole it is
+distributed under GPL-3.0-or-later. `THIRD-PARTY-NOTICES.md` lists every component; the licence texts are in
+`LICENSES/` and are installed next to the program.

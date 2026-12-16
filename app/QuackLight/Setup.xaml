@@ -56,7 +56,7 @@
         <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
             <Button x:Name="Extra" DockPanel.Dock="Left" Style="{StaticResource Wizard}" Margin="0" Visibility="Collapsed" Click="Extra_Click"/>
             <Button x:Name="Next" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Next" Click="Next_Click" IsDefault="True"/>
-            <Button x:Name="Cancel" DockPanel.Dock="Right" Style="{StaticResource Wizard}" Content="Cancel" Click="Cancel_Click" IsCancel="True"/>
+            <Button x:Name="Cancel" DockPanel.Dock="Right" Style="{StaticResource Wizard}" Content="Cancel" Click="Cancel_Click"/>
         </DockPanel>
 
         <Grid>

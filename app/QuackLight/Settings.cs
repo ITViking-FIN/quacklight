@@ -6,6 +6,7 @@ namespace QuackLight;
 /// <summary>The few things the app remembers itself; the lighting itself lives in the keyboard.</summary>
 public sealed class Settings
 {
+    static readonly object SaveGate = new();
     static readonly string FilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QuackLight", "settings.json");
 
@@ -24,18 +25,40 @@ public sealed class Settings
 
     public static Settings Load()
     {
-        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }
+        try
+        {
+            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+            // the file may say null, and a loaded dictionary has lost its case-insensitive comparison
+            settings.AppProfiles = new(settings.AppProfiles ?? [], StringComparer.OrdinalIgnoreCase);
+            return settings;
+        }
         catch (Exception) { return new Settings(); }
     }
 
-    public void Save()
+    /// <summary>Appends an unexpected error to error.log next to the settings.</summary>
+    public static void LogError(Exception error)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            File.AppendAllText(Path.Combine(Path.GetDirectoryName(FilePath)!, "error.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {error}\n\n");
         }
-        catch (Exception) { /* not worth interrupting the user for */ }
+        catch (Exception) { }
+    }
+
+    public void Save()
+    {
+        lock (SaveGate)     // called from the UI thread and from power events
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+                // written beside the file and then moved over it, so a crash cannot leave half a file
+                File.WriteAllText(FilePath + ".new", JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(FilePath + ".new", FilePath, overwrite: true);
+            }
+            catch (Exception) { /* not worth interrupting the user for */ }
+        }
     }
 }
 

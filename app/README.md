@@ -6,7 +6,8 @@ the effect and its speed. The design it follows is in [`docs/ui-design.md`](../d
 
 - Changes are sent while you drag. When the popup closes, the lighting is saved in the keyboard.
 - The app talks to the keyboard over VIA raw HID (`Keyboard.cs`), using the HidSharp library.
-- Its own settings (last effect, whether "Advanced options" is open) are in `%AppData%\QuackLight\settings.json`.
+- Its own settings (last effect, whether "Advanced options" is open, lights following the displays, the
+  profiles linked to apps) are in `%AppData%\QuackLight\settings.json`. Unexpected errors go to `error.log` there.
 
 Build and run:
 
@@ -15,9 +16,9 @@ Build and run:
 
 `--show` opens the popup at start.
 
-Install for daily use (so "Start with Windows" points at a stable place):
-
-    dotnet publish app/QuackLight -c Release -o "%LOCALAPPDATA%\Programs\QuackLight"
+Install for daily use with the setup program (`tools/build-setup.ps1` builds `dist\QuackLightSetup.exe`); it is
+the same program, which shows the wizard when its file name starts with `QuackLightSetup` or when started with
+`--setup`. It installs to `%LocalAppData%\Programs\QuackLight`.
 
 Profiles: a profile is a complete lighting setup (effect, its settings, and the per-key colours), saved as
 one JSON file in `%AppData%\QuackLight\profiles`. Save and apply them in the wide panel, or apply one from the
