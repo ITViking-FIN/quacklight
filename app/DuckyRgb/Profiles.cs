@@ -18,6 +18,7 @@ public sealed class Profile
     /// <summary>Per-key colours as hex, six digits (RRGGBB) per LED, in LED order.</summary>
     public string Leds { get; set; } = "";
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public LightState State => new(Effect, Brightness, Hue, Sat, Speed, ScannerTail, ScannerReturn);
 
     public static Profile From(string name, LightState s, IEnumerable<(byte r, byte g, byte b)> leds) => new()

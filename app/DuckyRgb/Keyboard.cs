@@ -249,8 +249,20 @@ public sealed class Keyboard : IDisposable
         var buf = new byte[Report + 1];           // byte 0 is the report id
         payload.CopyTo(buf, 1);
         _stream!.Write(buf);
-        var reply = _stream.Read();
-        return reply[1..];
+        // Windows hands every program that has the keyboard open a copy of every reply, so replies to
+        // another program's requests (VIA, a script) turn up here too. Take only the reply that repeats
+        // this request's first bytes, and drop the others.
+        // A get or set repeats command, channel and value id (a get of LED colours also its range);
+        // firmware that does not know the request answers with 0xFF as the first byte.
+        int echoed = payload[0] is SetValue or GetValue ? Math.Min(payload.Length, payload[0] == GetValue ? 5 : 3)
+                   : payload[0] == Save ? Math.Min(2, payload.Length) : 1;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 1000)
+        {
+            var reply = _stream.Read()[1..];
+            if ((reply[0] == payload[0] || reply[0] == 0xFF) && reply.AsSpan(1, echoed - 1).SequenceEqual(payload.AsSpan(1, echoed - 1))) return reply;
+        }
+        throw new TimeoutException("the keyboard did not answer");
     }
 
     void Close()
