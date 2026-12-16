@@ -44,7 +44,7 @@
                     </Button>
                 </Grid>
 
-                <Grid x:Name="Body">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -59,8 +59,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="58"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE706;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"
-                                       Foreground="{StaticResource Text}"/>
+                            <TextBlock Text="&#xE706;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"/>
                             <Slider x:Name="Brightness" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
                                     SmallChange="1" LargeChange="10" ValueChanged="Brightness_ValueChanged"/>
                             <TextBlock x:Name="BrightnessText" Grid.Column="2" Text="70%" FontSize="19" FontWeight="SemiBold"
@@ -69,7 +68,7 @@
 
                         <!-- advanced -->
                         <StackPanel x:Name="Advanced" Visibility="Collapsed" Margin="2,14,0,0">
-                            <TextBlock x:Name="EffectHint" Text="This effect uses its own colours." FontSize="12" Margin="0,0,0,0"
+                            <TextBlock x:Name="EffectHint" Text="This effect uses its own colours." FontSize="12"
                                        Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Visibility="Hidden"/>
 
                             <TextBlock Text="Speed" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
@@ -79,8 +78,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="58"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
-                                           Foreground="{StaticResource Text}"/>
+                                <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"/>
                                 <Slider x:Name="Speed" Grid.Column="1" Minimum="0" Maximum="100" Margin="10,0,0,0"
                                         SmallChange="1" LargeChange="10" ValueChanged="Speed_ValueChanged"/>
                                 <TextBlock x:Name="SpeedText" Grid.Column="2" Text="50%" FontSize="19" FontWeight="SemiBold"
@@ -96,8 +94,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="58"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="&#xE76F;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
-                                               Foreground="{StaticResource Text}"/>
+                                    <TextBlock Text="&#xE76F;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"/>
                                     <Slider x:Name="Tail" Grid.Column="1" Minimum="10" Maximum="100" Margin="10,0,0,0"
                                             SmallChange="1" LargeChange="10" ValueChanged="Tail_ValueChanged"/>
                                     <TextBlock x:Name="TailText" Grid.Column="2" Text="100%" FontSize="19" FontWeight="SemiBold"
@@ -110,8 +107,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="58"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="&#xE72A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"
-                                               Foreground="{StaticResource Text}"/>
+                                    <TextBlock Text="&#xE72A;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"/>
                                     <Slider x:Name="Return" Grid.Column="1" Minimum="50" Maximum="250" Margin="10,0,0,0"
                                             SmallChange="5" LargeChange="25" ValueChanged="Return_ValueChanged"/>
                                     <TextBlock x:Name="ReturnText" Grid.Column="2" Text="150%" FontSize="19" FontWeight="SemiBold"
@@ -124,7 +120,7 @@
                             <WrapPanel x:Name="ProfileList"/>
                             <TextBlock x:Name="NoProfiles" Text="None saved yet." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6"/>
                             <DockPanel Margin="0,2,0,0">
-                                <Button x:Name="SaveProfile" DockPanel.Dock="Right" Style="{StaticResource Chip}" Content="Save"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Chip}" Content="Save"
                                         Click="SaveProfile_Click" ToolTip="Save the current lighting under this name"/>
                                 <TextBox x:Name="ProfileName" Style="{StaticResource Input}" MaxLength="32" KeyDown="ProfileName_KeyDown"
                                          ToolTip="Name for the current lighting; an existing name is replaced"/>
