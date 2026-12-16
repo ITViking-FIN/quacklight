@@ -57,7 +57,7 @@ and is not part of this repository.
 | Profiles per app | working |
 | Setup wizard: pages, app install, uninstall entry | tested |
 | Setup wizard: installing the firmware | working, from Ducky's firmware (D + L) and from this firmware (Fn + Esc) |
-| Uninstall | written, not yet tested |
+| Uninstall | working |
 
 ## The keyboard
 
