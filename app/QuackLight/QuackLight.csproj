@@ -11,6 +11,8 @@
     <RootNamespace>QuackLight</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
+    <!-- the app is English only: leave out the frameworks' translated resources (13 languages, 6 MB of the setup) -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
