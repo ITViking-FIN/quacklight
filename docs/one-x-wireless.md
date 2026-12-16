@@ -40,19 +40,19 @@ listener added, both writing to a log. No driver or extra software. The wrapper 
 
 Settings bytes after the effect id are `<variant> <R> <G> <B> <brightness> <speed> [<x> <direction>]`.
 
-| List index (`05 <index> 00`) | Effect id | Probably (by the order they were clicked) |
+| List index (`05 <index> 00`) | Effect id | Effect (clicked top to bottom in the list, confirmed by the owner) |
 |---|---|---|
-| `06` | `0d` | static (certain) |
+| `06` | `0d` | static |
 | `01` | `03` | breathing |
 | `07` | `0f` | colour cycle |
 | `0c` | `19` | reactive |
 | `13` | `27` | ripple |
-| not read | `15` | rainbow (certain); last byte is the direction, 0 to 3 |
+| not read | `15` | rainbow; last byte is the direction, 0 to 3 |
 | `18` | `31` | analog reactive |
 
 - Both `07` and `08` set an effect; the page uses `07` when an effect or option is chosen and `08` while a
   slider is dragged. A likely reading is "set and store" against "preview", not confirmed.
-- `07 66` (no settings) was sent once late in the list, probably for "light off"; reply `0b 66`.
+- `07 66` (no settings) was sent for "light off"; reply `0b 66`.
 - Custom mode writes per-key colours:
   - `0c 66` then `0f 00 02 00` start it (replies `0d 00 01` and `10 00 01 ...`);
   - then eleven messages `11 00 0b <page 0-10> ...`, each acknowledged with `12 00 0b <page>`. The data is a
@@ -62,7 +62,6 @@ Settings bytes after the effect id are `<variant> <R> <G> <B> <brightness> <spee
 
 ## Open questions
 
-- Which effect id is which, apart from static and rainbow (needs one effect at a time, named).
 - The exact header of the per-key write, and the `0f 07` / `11 07` messages after it.
 - The difference between set commands `07` and `08`.
 - Whether settings are stored at once or need a separate save command.
