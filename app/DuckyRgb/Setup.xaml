@@ -76,7 +76,7 @@
                     • You need the mouse for a minute: the keyboard does not type while it is being updated.<LineBreak/>
                     • This is a hobby project, not made or supported by Ducky. You use it at your own risk.
                 </TextBlock>
-                <CheckBox x:Name="Agree" Content="I understand that this replaces the keyboard's firmware" Checked="Agree_Click" Unchecked="Agree_Click"/>
+                <CheckBox x:Name="Agree" Content="I understand that this replaces the keyboard's firmware, and I agree to do this at my own risk" Checked="Agree_Click" Unchecked="Agree_Click"/>
             </StackPanel>
 
             <!-- 1: find the keyboard -->
