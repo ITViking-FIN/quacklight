@@ -264,7 +264,7 @@ public sealed class Keyboard : IDisposable
         return false;
     }
 
-    byte[] Get(byte id) => Request(GetValue, Channel, id)[3..5];
+    byte[] Get(byte id) => Request(GetValue, Channel, id).Skip(3).Take(2).ToArray();
 
     void Set(byte id, params byte[] data) => Request([SetValue, Channel, id, .. data]);
 
@@ -283,8 +283,8 @@ public sealed class Keyboard : IDisposable
         var clock = System.Diagnostics.Stopwatch.StartNew();
         while (clock.ElapsedMilliseconds < 1000)
         {
-            var reply = _stream.Read()[1..];
-            if ((reply[0] == payload[0] || reply[0] == 0xFF) && reply.AsSpan(1, echoed - 1).SequenceEqual(payload.AsSpan(1, echoed - 1))) return reply;
+            var reply = _stream.Read().Skip(1).ToArray();
+            if ((reply[0] == payload[0] || reply[0] == 0xFF) && reply.Skip(1).Take(echoed - 1).SequenceEqual(payload.Skip(1).Take(echoed - 1))) return reply;
         }
         throw new TimeoutException("the keyboard did not answer");
     }

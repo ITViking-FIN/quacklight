@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -25,7 +24,7 @@ public sealed class LayoutDef
         using var stream = typeof(LayoutDef).Assembly.GetManifestResourceStream("QuackLight.layout.json")
                            ?? throw new InvalidOperationException("layout.json is missing from the app");
         using var reader = new StreamReader(stream);
-        return JsonSerializer.Deserialize<LayoutDef>(reader.ReadToEnd(), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        return Json.Read<LayoutDef>(reader.ReadToEnd())!;
     }
 }
 

@@ -71,15 +71,15 @@ public sealed class Isp : IDisposable
     /// Request: [0:4] command, [4:8] packet number (left 0), [8:64] payload.
     /// Reply: [0:2] sum of the request's bytes, [4:8] the device's packet number, [8:] data.
     /// </summary>
-    byte[] Send(uint cmd, ReadOnlySpan<byte> payload, int timeoutMs = 2000, bool write = false)
+    byte[] Send(uint cmd, byte[] payload, int timeoutMs = 2000, bool write = false)
     {
         bool allowed = ReadOnly.Contains(cmd) || write && (cmd == CmdUpdateAprom || cmd == CmdData);
         if (!allowed) throw new InvalidOperationException($"bootloader command 0x{cmd:X2} is not allowed here");
         if (payload.Length > 56) throw new ArgumentException("payload too long");
 
         var packet = new byte[65];                        // byte 0 is the report id
-        BitConverter.TryWriteBytes(packet.AsSpan(1), cmd);
-        payload.CopyTo(packet.AsSpan(9));
+        BitConverter.GetBytes(cmd).CopyTo(packet, 1);         // little-endian, as the chip expects
+        payload.CopyTo(packet, 9);
         if (cmd is CmdConnect or CmdSyncPackNo) _expect = 2;
         int sum = 0;
         foreach (byte b in packet) sum += b;
@@ -93,7 +93,7 @@ public sealed class Isp : IDisposable
         {
             _stream.ReadTimeout = Math.Max(1, timeoutMs - (int)clock.ElapsedMilliseconds);
             byte[] reply;
-            try { reply = _stream.Read()[1..]; }
+            try { reply = _stream.Read().Skip(1).ToArray(); }
             catch (TimeoutException) { break; }
             if (BitConverter.ToUInt32(reply, 4) != _expect) continue;     // a stale reply
             if (BitConverter.ToUInt16(reply, 0) != (sum & 0xFFFF))
@@ -165,13 +165,15 @@ public sealed class Isp : IDisposable
 
         Send(CmdSyncPackNo, BitConverter.GetBytes(1u));
         var first = new byte[8 + Math.Min(FirstChunk, image.Length)];
-        BitConverter.TryWriteBytes(first.AsSpan(4), (uint)image.Length);       // address stays 0
-        image.AsSpan(0, first.Length - 8).CopyTo(first.AsSpan(8));
+        BitConverter.GetBytes((uint)image.Length).CopyTo(first, 4);            // address stays 0
+        Array.Copy(image, 0, first, 8, first.Length - 8);
         Send(CmdUpdateAprom, first, timeoutMs: 20000, write: true);            // the reply comes after the erase
 
         for (int offset = FirstChunk; offset < image.Length; offset += Chunk)
         {
-            Send(CmdData, image.AsSpan(offset, Math.Min(Chunk, image.Length - offset)), timeoutMs: 3000, write: true);
+            var chunk = new byte[Math.Min(Chunk, image.Length - offset)];
+            Array.Copy(image, offset, chunk, 0, chunk.Length);
+            Send(CmdData, chunk, timeoutMs: 3000, write: true);
             progress?.Invoke(Math.Min(offset + Chunk, image.Length), image.Length);
         }
     }

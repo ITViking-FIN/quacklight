@@ -27,7 +27,7 @@ public sealed class ColorWheel : FrameworkElement
     public void SetColor(double hue, double saturation)
     {
         _hue = ((hue % 360) + 360) % 360;
-        _sat = Math.Clamp(saturation, 0, 1);
+        _sat = Compat.Clamp(saturation, 0, 1);
         InvalidateVisual();
     }
 
@@ -85,7 +85,7 @@ public sealed class ColorWheel : FrameworkElement
             {
                 double dx = x + 0.5 - half, dy = y + 0.5 - half;
                 double dist = Math.Sqrt(dx * dx + dy * dy);
-                double alpha = Math.Clamp(radius - dist + 0.5, 0, 1);      // soft edge
+                double alpha = Compat.Clamp(radius - dist + 0.5, 0, 1);      // soft edge
                 if (alpha <= 0) continue;
                 double hue = Math.Atan2(-dy, dx) * 180 / Math.PI - RedAngle;
                 var col = FromHsv(hue, Math.Min(1, dist / radius), 1);

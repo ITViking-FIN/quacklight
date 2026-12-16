@@ -2,7 +2,11 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -11,8 +15,6 @@
     <RootNamespace>QuackLight</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
-    <!-- the app is English only: leave out the frameworks' translated resources (13 languages, 6 MB of the setup) -->
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,7 +23,14 @@
     <Using Remove="System.Drawing" />
     <!-- WPF projects drop System.IO from the implicit usings -->
     <Using Include="System.IO" />
-    <PackageReference Include="HidSharp" Version="2.1.0" />
+    <Using Remove="System.Net.Http" />
+    <!-- for the "dynamic" calls that create the Start menu shortcut -->
+    <Reference Include="Microsoft.CSharp" />
+    <!-- compile-time only: lets current C# (records, ranges) build for .NET Framework -->
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <!-- HidSharp is embedded in the exe (see Compat.cs) instead of lying next to it -->
+    <PackageReference Include="HidSharp" Version="2.1.0" GeneratePathProperty="true" ExcludeAssets="runtime" />
+    <EmbeddedResource Include="$(PkgHidSharp)\lib\net35\HidSharp.dll" LogicalName="QuackLight.HidSharp.dll" Visible="false" />
     <EmbeddedResource Include="layout.json" LogicalName="QuackLight.layout.json" />
     <!-- the firmware the installer wizard puts on the keyboard; build it first with tools/wsl-build-qmk.sh nordic -->
     <EmbeddedResource Include="..\..\build\ducky_one3_rgb_nordic.bin" LogicalName="QuackLight.firmware.bin"

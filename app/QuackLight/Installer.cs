@@ -39,7 +39,7 @@ public static class Installer
         return ms.ToArray();
     }
 
-    public static string FirmwareId(byte[] image) => Convert.ToHexString(SHA256.HashData(image))[..12].ToLowerInvariant();
+    public static string FirmwareId(byte[] image) => Compat.Sha256Hex(image)[..12].ToLowerInvariant();
 
     public static KeyboardSeen Detect()
     {
@@ -62,7 +62,7 @@ public static class Installer
     public static void InstallApp(bool startWithWindows)
     {
         StopRunningCopies();
-        string self = Environment.ProcessPath ?? throw new InvalidOperationException("cannot find this program's file");
+        string self = Compat.ProcessPath;
         string sourceDir = Path.GetDirectoryName(self)!;
         Directory.CreateDirectory(InstallDir);
 
@@ -126,7 +126,7 @@ public static class Installer
 
     static void StopRunningCopies()
     {
-        int me = Environment.ProcessId;
+        int me = Process.GetCurrentProcess().Id;
         foreach (var p in Process.GetProcessesByName("QuackLight"))
         {
             try { if (p.Id != me) { p.Kill(); p.WaitForExit(5000); } }

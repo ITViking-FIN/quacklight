@@ -24,7 +24,7 @@ repository and next to the installed program. The source code for everything in 
 |---|---|---|
 | [ducky-one3-isp](https://github.com/mdmower/ducky-one3-isp): `app/QuackLight/Isp.cs` is a C# port of its `tools/isp.py` | mdmower | GPL-2.0-or-later |
 | [HidSharp](https://www.zer7.com/software/hidsharp) 2.1.0 | James F. Bellinger | Apache-2.0 |
-| [.NET runtime, WPF and Windows Forms](https://github.com/dotnet) (bundled so that no .NET installation is needed) | .NET Foundation and contributors | MIT; their own third-party notices are at <https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT> |
+| [PolySharp](https://github.com/Sergio0694/PolySharp) 1.15.0 (generates small compatibility types at build time) | Sergio Pedri | MIT |
 
 ## Not included
 

@@ -14,7 +14,7 @@ talks to it.
 - **Follows the screen:** the keyboard goes dark when the displays switch off or the PC sleeps, and lights up again with them.
 - **Extra effects:** pinwheel blades, sweeps in both directions, and a KITT-style scanner with adjustable tail and return speed.
 - **Stored in the keyboard:** the lighting keeps working on any PC, without the tool running.
-- **Step-by-step installer:** one exe, no administrator rights, no .NET to install; it also updates the keyboard's firmware.
+- **Step-by-step installer:** one exe of about half a megabyte, no administrator rights, nothing else to install; it also updates the keyboard's firmware.
 - **Reversible:** Ducky's own firmware can be put back at any time.
 
 This is an independent hobby project. It is not made, endorsed or supported by Ducky. You use it at your own risk.
@@ -31,7 +31,8 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 
 `QuackLightSetup.exe` is a step-by-step wizard. It finds the keyboard, guides you through putting it in update mode
 (unplug, hold D + L, plug in), installs the firmware and then the tray tool. It needs no administrator rights and
-no .NET installation.
+nothing else installed: it runs on the .NET Framework 4.8 that is part of Windows 10 (version 1903 and later)
+and Windows 11.
 
 Build it with `tools/build-setup.ps1` (after building the firmware, see below). The result is `dist/QuackLightSetup.exe`.
 
@@ -89,7 +90,7 @@ and is not part of this repository.
 | Step | Command |
 |---|---|
 | Firmware (in WSL, after `tools/wsl-root-setup.sh` once) | `tools/wsl-build-qmk.sh nordic` |
-| Tray tool for development | `dotnet build app/QuackLight -c Release` |
+| Tray tool for development (needs the .NET SDK) | `dotnet build app/QuackLight -c Release` |
 | Setup program | `tools/build-setup.ps1` |
 
 ## Layout of this repository
@@ -114,6 +115,7 @@ this repository produces:
 | [ChibiOS](https://www.chibios.org) and [ChibiOS-Contrib](https://github.com/ChibiOS/ChibiOS-Contrib) | The real-time system and Nuvoton chip support under QMK | GPL-3.0 / Apache-2.0 (per file) |
 | [ducky-one3-isp](https://github.com/mdmower/ducky-one3-isp) by mdmower | The bootloader protocol and safety checks: the wizard's flashing code (`app/QuackLight/Isp.cs`) is a C# port of its `isp.py` | GPL-2.0-or-later |
 | [HidSharp](https://www.zer7.com/software/hidsharp) by James F. Bellinger | USB HID access in the Windows tool | Apache-2.0 |
+| [PolySharp](https://github.com/Sergio0694/PolySharp) by Sergio Pedri | Build-time compatibility types for .NET Framework | MIT |
 | [VIA](https://www.caniusevia.com) | The protocol the tool uses to talk to the firmware | |
 
 The tray popup follows a design by the project's owner, described in `docs/ui-design.md`.

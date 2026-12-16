@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Win32;
 
 namespace QuackLight;
@@ -27,7 +26,7 @@ public sealed class Settings
     {
         try
         {
-            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+            var settings = Json.Read<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
             // the file may say null, and a loaded dictionary has lost its case-insensitive comparison
             var links = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var link in settings.AppProfiles ?? []) links[link.Key] = link.Value;
@@ -56,8 +55,8 @@ public sealed class Settings
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
                 // written beside the file and then moved over it, so a crash cannot leave half a file
-                File.WriteAllText(FilePath + ".new", JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-                File.Move(FilePath + ".new", FilePath, overwrite: true);
+                File.WriteAllText(FilePath + ".new", Json.Write(this));
+                Compat.MoveOver(FilePath + ".new", FilePath);
             }
             catch (Exception) { /* not worth interrupting the user for */ }
         }
@@ -82,7 +81,7 @@ public static class Autostart
     public static void Set(bool enabled, string? exe = null)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) key.SetValue(Name, $"\"{exe ?? Environment.ProcessPath}\"");
+        if (enabled) key.SetValue(Name, $"\"{exe ?? Compat.ProcessPath}\"");
         else key.DeleteValue(Name, throwOnMissingValue: false);
     }
 }

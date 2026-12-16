@@ -438,7 +438,7 @@ public partial class Flyout : Window
         double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         int w = (int)Math.Round(ActualWidth * scale), h = (int)Math.Round(ActualHeight * scale);
 
-        int x = Math.Clamp(_anchor.X - w / 2, area.Left, Math.Max(area.Left, area.Right - w));
+        int x = Compat.Clamp(_anchor.X - w / 2, area.Left, Math.Max(area.Left, area.Right - w));
         bool taskbarOnTop = _anchor.Y < area.Top;
         int y = taskbarOnTop ? area.Top : area.Bottom - h;
         SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
@@ -447,7 +447,7 @@ public partial class Flyout : Window
         const double gridMargin = 16, caretHalf = 14, cornerClearance = 26;
         double caretX = (_anchor.X - x) / scale - gridMargin - caretHalf;
         double max = Card.ActualWidth - cornerClearance - caretHalf * 2;
-        Caret.Margin = new Thickness(Math.Clamp(caretX, cornerClearance, Math.Max(cornerClearance, max)), -1, 0, 0);
+        Caret.Margin = new Thickness(Compat.Clamp(caretX, cornerClearance, Math.Max(cornerClearance, max)), -1, 0, 0);
         Caret.Visibility = taskbarOnTop ? Visibility.Hidden : Visibility.Visible;
     }
 

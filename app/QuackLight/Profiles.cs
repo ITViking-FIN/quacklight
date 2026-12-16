@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace QuackLight;
 
 /// <summary>A complete lighting setup: the effect with its settings, and the per-key colours.</summary>
@@ -17,7 +15,7 @@ public sealed class Profile
     /// <summary>Per-key colours as hex, six digits (RRGGBB) per LED, in LED order.</summary>
     public string Leds { get; set; } = "";
 
-    [System.Text.Json.Serialization.JsonIgnore]
+    [JsonIgnore]
     public LightState State => new(Effect, Brightness, Hue, Sat, Speed, ScannerTail, ScannerReturn);
 
     public static Profile From(string name, LightState s, IEnumerable<(byte r, byte g, byte b)> leds) => new()
@@ -28,7 +26,7 @@ public sealed class Profile
     };
 
     /// <summary>The file this profile was loaded from (its name need not match the profile's name).</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
+    [JsonIgnore]
     public string? SourceFile { get; set; }
 
     /// <summary>The per-key colours; none if the text is not valid (a hand-edited file).</summary>
@@ -36,7 +34,7 @@ public sealed class Profile
     {
         try
         {
-            byte[] rgb = Convert.FromHexString((Leds ?? "").AsSpan(0, (Leds ?? "").Length / 6 * 6));
+            byte[] rgb = Compat.FromHex((Leds ?? "").Substring(0, (Leds ?? "").Length / 6 * 6));
             return [.. rgb.Chunk(3).Select(c => (c[0], c[1], c[2]))];
         }
         catch (FormatException) { return []; }
@@ -49,8 +47,6 @@ public static class ProfileStore
     public static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QuackLight", "profiles");
 
-    static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
-
     public static List<Profile> All()
     {
         var list = new List<Profile>();
@@ -59,7 +55,7 @@ public static class ProfileStore
         {
             try
             {
-                if (JsonSerializer.Deserialize<Profile>(File.ReadAllText(file)) is { Name.Length: > 0 } p) { p.SourceFile = file; list.Add(p); }
+                if (Json.Read<Profile>(File.ReadAllText(file)) is { Name.Length: > 0 } p) { p.SourceFile = file; list.Add(p); }
             }
             catch (Exception) { /* skip a file that is not a profile */ }
         }
@@ -71,7 +67,7 @@ public static class ProfileStore
     public static void Save(Profile profile)
     {
         Directory.CreateDirectory(Folder);
-        File.WriteAllText(PathFor(profile.Name), JsonSerializer.Serialize(profile, Json));
+        File.WriteAllText(PathFor(profile.Name), Json.Write(profile));
     }
 
     public static void Delete(Profile profile)

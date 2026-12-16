@@ -1,6 +1,6 @@
 # Tray app
 
-`QuackLight` is a Windows tray tool (C#, WPF, .NET 10) for the keyboard running this project's QMK firmware.
+`QuackLight` is a Windows tray tool (C#, WPF, .NET Framework 4.8) for the keyboard running this project's QMK firmware.
 Click the tray icon for the popup: lights on/off, colour wheel, brightness, and under "Advanced options"
 the effect and its speed. The design it follows is in [`docs/ui-design.md`](../docs/ui-design.md).
 
@@ -12,9 +12,13 @@ the effect and its speed. The design it follows is in [`docs/ui-design.md`](../d
 Build and run:
 
     dotnet build app/QuackLight -c Release
-    app\QuackLight\bin\Release\net10.0-windows\QuackLight.exe
+    app\QuackLight\bin\Release\net48\QuackLight.exe
 
 `--show` opens the popup at start.
+
+The program targets .NET Framework 4.8 because that is part of Windows, which keeps the download at about half a
+megabyte; it is still written in current C# and built with the current .NET SDK. `Compat.cs` holds what the
+older framework lacks, including a small JSON reader and writer, and loads HidSharp from inside the exe.
 
 Install for daily use with the setup program (`tools/build-setup.ps1` builds `dist\QuackLightSetup.exe`); it is
 the same program, which shows the wizard when its file name starts with `QuackLightSetup` or when started with

@@ -40,7 +40,7 @@ public partial class App : Application
     {
         if (args.Contains("--uninstall")) { Installer.Uninstall(); Shutdown(); return; }
 
-        string exe = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
+        string exe = Path.GetFileNameWithoutExtension(Compat.ProcessPath);
         if (args.Contains("--setup") || exe.StartsWith("QuackLightSetup", StringComparison.OrdinalIgnoreCase))
         {
             ShutdownMode = ShutdownMode.OnMainWindowClose;
