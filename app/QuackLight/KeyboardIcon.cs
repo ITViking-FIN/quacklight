@@ -7,7 +7,7 @@ namespace QuackLight;
 /// <summary>The keyboard outline used in the popup header and as the tray icon.</summary>
 public static class KeyboardIcon
 {
-    static readonly Color Accent = Color.FromRgb(0x8B, 0x5C, 0xF6);
+    public static readonly Color Accent = Color.FromRgb(0x8B, 0x5C, 0xF6);
 
     /// <summary>Vector drawing on a 40 x 28 canvas.</summary>
     public static DrawingImage Create()
