@@ -5,7 +5,8 @@
 set -euo pipefail
 KEYMAP="${1:-default}"
 KEYBOARD="${2:-ducky/one3/rgb}"
-PORT_REPO=https://github.com/doombadroid/qmk_firmware
+# this project's fork of doombadroid's port (https://github.com/doombadroid/qmk_firmware); the commit is tagged quacklight-1.0a there
+PORT_REPO=https://github.com/ITViking-FIN/qmk_firmware
 PORT_COMMIT=1f95dfdf014c20c0e7cd174b18c5adec09d71b01
 CONTRIB_COMMIT=37c06f92dc3bcfd8bea652c22566e8998b1e5beb
 WORK="$HOME/ducky"

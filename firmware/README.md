@@ -1,7 +1,7 @@
 # Firmware
 
 `qmk/keyboards/ducky/one3/rgb` is the QMK keyboard folder for the Ducky One 3 RGB. It started as a copy of
-doombadroid's port in [qmk/qmk_firmware#26499](https://github.com/qmk/qmk_firmware/pull/26499) at commit
+doombadroid's port in [qmk/qmk_firmware#26499](https://github.com/qmk/qmk_firmware/pull/26499) (kept in this project's fork, <https://github.com/ITViking-FIN/qmk_firmware>, tag `quacklight-1.0a`) at commit
 `1f95dfd` and is licensed GPL-2.0-or-later like the original.
 
 Changes made here:

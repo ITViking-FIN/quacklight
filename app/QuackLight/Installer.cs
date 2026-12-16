@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using HidSharp;
@@ -93,7 +94,7 @@ public static class Installer
         using (var key = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
             key.SetValue("DisplayName", ProductName);
-            key.SetValue("DisplayVersion", typeof(Installer).Assembly.GetName().Version?.ToString(3) ?? "");
+            key.SetValue("DisplayVersion", typeof(Installer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "");
             key.SetValue("Publisher", "ITViking-FIN (open source, not affiliated with Ducky)");
             key.SetValue("InstallLocation", InstallDir);
             key.SetValue("DisplayIcon", InstalledExe);

@@ -5,6 +5,8 @@ per-key colours and profiles. Ducky ships no software for this keyboard, and its
 to set key colours, so this project replaces the firmware with one based on QMK and adds a desktop tool that
 talks to it.
 
+![The tray popup: on/off switch, colour wheel and brightness](docs/tray-popup.png)
+
 ## Highlights
 
 - **Full RGB control from the PC:** colour wheel, brightness, speed and 30 lighting effects, from a small tray popup.
@@ -34,7 +36,12 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 nothing else installed: it runs on the .NET Framework 4.8 that is part of Windows 10 (version 1903 and later)
 and Windows 11.
 
-Build it with `tools/build-setup.ps1` (after building the firmware, see below). The result is `dist/QuackLightSetup.exe`.
+Download `QuackLightSetup.exe` from the [releases page](https://github.com/ITViking-FIN/quacklight/releases).
+The program is not code-signed, so Windows SmartScreen will show "Windows protected your PC" the first time:
+choose "More info", then "Run anyway". Each release lists the file's SHA-256 so that you can check the download
+(`Get-FileHash QuackLightSetup.exe` in PowerShell).
+
+To build it yourself, use `tools/build-setup.ps1` (after building the firmware, see below). The result is `dist/QuackLightSetup.exe`.
 
 Removing the tool: "Installed apps" in Windows Settings. That removes the app only; the keyboard keeps its firmware.
 
