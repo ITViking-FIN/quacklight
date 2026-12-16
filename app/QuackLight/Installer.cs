@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
-using System.Text;
 using HidSharp;
 using Microsoft.Win32;
 
@@ -146,35 +145,6 @@ public static class Installer
             link.Save();
         }
         catch (Exception) { /* a missing shortcut is not worth failing the install for */ }
-    }
-
-    /// <summary>
-    /// Test run of the update path that writes nothing: wait up to a minute for someone to put the
-    /// keyboard in its bootloader (Fn + Esc, or D + L), read the chip's identity, run the wizard's
-    /// checks, and start the firmware again.
-    /// </summary>
-    public static string ProbeBootloader()
-    {
-        var log = new StringBuilder();
-        try
-        {
-            log.AppendLine($"before: {Detect()}");
-            log.AppendLine($"bootloader appeared: {WaitFor(k => k.Kind == KeyboardKind.Bootloader, 60)}");
-            using (var isp = Isp.Open())
-            {
-                if (isp is null) { log.AppendLine("could not open the bootloader"); return log.ToString(); }
-                var chip = isp.Identify();
-                log.AppendLine($"chip: {chip}  (pdid 0x{chip.Pdid:X8}, config0 0x{chip.Config0:X8}, config1 0x{chip.Config1:X8})");
-                var image = Firmware();
-                log.AppendLine(image is null ? "no firmware built in" : $"firmware built in: {image.Length} bytes, id {FirmwareId(image)}");
-                var problems = image is null ? [] : Isp.Problems(chip, image);
-                log.AppendLine(problems.Count == 0 ? "checks: all passed" : "checks: " + string.Join(" | ", problems));
-                isp.RunFirmware();
-            }
-            log.AppendLine($"firmware came back: {WaitFor(k => k.Kind == KeyboardKind.Qmk, 15)}");
-        }
-        catch (Exception ex) { log.AppendLine($"error: {ex.GetType().Name}: {ex.Message}"); }
-        return log.ToString();
     }
 
     public static bool WaitFor(Func<KeyboardSeen, bool> condition, int seconds)
