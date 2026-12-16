@@ -34,6 +34,11 @@
                         <TextBlock Text="QuackLight" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock x:Name="Status" Text="Keyboard not found" FontSize="12"
                                    Foreground="{StaticResource TextMuted}" Visibility="Collapsed"/>
+                        <!-- shown when more than one keyboard is connected -->
+                        <Button x:Name="Switch" Style="{StaticResource Flat}" Click="Switch_Click" FontSize="12" Padding="0,1,6,2"
+                                HorizontalAlignment="Left" Foreground="{StaticResource TextMuted}" Visibility="Collapsed"
+                                FontFamily="Segoe UI Variable Display, Segoe UI, Segoe Fluent Icons, Segoe MDL2 Assets"
+                                ToolTip="Choose the keyboard to control"/>
                     </StackPanel>
                     <ToggleButton x:Name="Power" Grid.Column="2" Style="{StaticResource Pill}" VerticalAlignment="Center"
                                   Click="Power_Click" ToolTip="Lights on or off"/>

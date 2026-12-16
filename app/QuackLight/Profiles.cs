@@ -4,6 +4,8 @@ namespace QuackLight;
 public sealed class Profile
 {
     public string Name { get; set; } = "";
+    /// <summary>The keyboard model this profile is for (Keyboard.Id); effects and key colours differ between models.</summary>
+    public string Keyboard { get; set; } = "one3";
     public byte Effect { get; set; }
     public byte Brightness { get; set; }
     public byte Hue { get; set; }
@@ -18,9 +20,9 @@ public sealed class Profile
     [JsonIgnore]
     public LightState State => new(Effect, Brightness, Hue, Sat, Speed, ScannerTail, ScannerReturn);
 
-    public static Profile From(string name, LightState s, IEnumerable<(byte r, byte g, byte b)> leds) => new()
+    public static Profile From(string name, Keyboard keyboard, LightState s, IEnumerable<(byte r, byte g, byte b)> leds) => new()
     {
-        Name = name, Effect = s.Effect, Brightness = s.Brightness, Hue = s.Hue, Sat = s.Sat, Speed = s.Speed,
+        Name = name, Keyboard = keyboard.Id, Effect = s.Effect, Brightness = s.Brightness, Hue = s.Hue, Sat = s.Sat, Speed = s.Speed,
         ScannerTail = s.ScannerTail, ScannerReturn = s.ScannerReturn,
         Leds = string.Concat(leds.Select(l => $"{l.r:X2}{l.g:X2}{l.b:X2}")),
     };

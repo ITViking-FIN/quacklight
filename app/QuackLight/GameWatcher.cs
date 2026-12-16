@@ -10,17 +10,17 @@ namespace QuackLight;
 /// </summary>
 public sealed class GameWatcher
 {
-    readonly Keyboard _keyboard;
+    readonly Keyboard[] _keyboards;
     readonly Settings _settings;
     readonly Action<Profile> _apply;
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
     string? _activeApp;            // linked app whose profile is showing
-    Profile? _before;              // lighting to return to
+    readonly Dictionary<string, Profile> _before = [];   // per keyboard: lighting to return to
     bool _busy;
 
-    public GameWatcher(Keyboard keyboard, Settings settings, Action<Profile> apply)
+    public GameWatcher(Keyboard[] keyboards, Settings settings, Action<Profile> apply)
     {
-        _keyboard = keyboard;
+        _keyboards = keyboards;
         _settings = settings;
         _apply = apply;
         _timer.Tick += async (_, _) => await CheckAsync();
@@ -61,7 +61,7 @@ public sealed class GameWatcher
     async Task CheckAsync()
     {
         if (_busy || _settings.AppProfiles.Count == 0 && _activeApp is null) return;
-        if (_settings.PowerOffEffect != 0) return;      // lights are off for the display: a snapshot now would remember "off"
+        if (_settings.LightsAreOut) return;           // lights are off for the display: a snapshot now would remember "off"
         string? app = ForegroundApp();
         if (app is null || app.Equals(Process.GetCurrentProcess().ProcessName, StringComparison.OrdinalIgnoreCase)) return;
 
@@ -75,26 +75,36 @@ public sealed class GameWatcher
             {
                 var profile = ProfileStore.All().FirstOrDefault(p => p.Name.Equals(_settings.AppProfiles[linked], StringComparison.OrdinalIgnoreCase));
                 if (profile is null) return;
-                if (_activeApp is null) _before = await Task.Run(Snapshot);     // remember what to return to
+                Restore(except: profile.Keyboard);         // a profile for the other keyboard was showing
+                if (!_before.ContainsKey(profile.Keyboard) && await Task.Run(() => Snapshot(profile.Keyboard)) is { } now)
+                    _before[profile.Keyboard] = now;        // remember what to return to
                 _activeApp = linked;
                 _apply(profile);
             }
             else
             {
                 _activeApp = null;
-                if (_before is not null) _apply(_before);
-                _before = null;
+                Restore();
             }
         }
         finally { _busy = false; }
     }
 
-    Profile? Snapshot()
+    void Restore(string? except = null)
     {
-        var state = _keyboard.Read();
-        if (state is null) return null;
-        var leds = _keyboard.ReadLeds(Keyboard.LedCount) ?? [];
-        return Profile.From("(before)", state.Value, leds);
+        foreach (var id in _before.Keys.Where(k => k != except).ToList())
+        {
+            _apply(_before[id]);
+            _before.Remove(id);
+        }
+    }
+
+    Profile? Snapshot(string keyboardId)
+    {
+        var keyboard = _keyboards.FirstOrDefault(k => k.Id == keyboardId);
+        var state = keyboard?.Read();
+        if (keyboard is null || state is null) return null;
+        return Profile.From("(before)", keyboard, state.Value, keyboard.ReadLeds() ?? []);
     }
 
     const uint EventSystemForeground = 3;

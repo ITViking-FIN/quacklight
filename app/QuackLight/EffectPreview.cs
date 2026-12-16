@@ -12,7 +12,7 @@ public static class EffectPreview
     {
         Color c = ColorWheel.FromHsv(hue, sat, 1);
         Color shifted = ColorWheel.FromHsv(hue + 70, sat, 1);
-        Brush brush = effect.Id switch
+        Brush brush = (effect.Look != 0 ? effect.Look : effect.Id) switch
         {
             1 => new SolidColorBrush(c),
             30 => Dots(40, i => i % 3 == 0 ? c : ColorWheel.FromHsv(hue + 40 + i * 23, Math.Max(sat, 0.6), 1)),

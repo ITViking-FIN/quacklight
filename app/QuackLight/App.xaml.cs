@@ -11,7 +11,7 @@ public partial class App : Application
 {
     Mutex? _single;
     WinForms.NotifyIcon? _tray;
-    Keyboard? _keyboard;
+    Keyboard[] _keyboards = [];
     Flyout? _flyout;
     PowerWatcher? _power;
     GameWatcher? _games;
@@ -58,8 +58,8 @@ public partial class App : Application
         if (!first) { Shutdown(); return; }
 
         _settings = Settings.Load();
-        _keyboard = new Keyboard();
-        _flyout = new Flyout(_keyboard, _settings);
+        _keyboards = [new One3Keyboard(), new OneXKeyboard()];
+        _flyout = new Flyout(_keyboards, _settings);
 
         var menu = new WinForms.ContextMenuStrip();
         menu.Items.Add("Open", null, (_, _) => _flyout.Toggle(WinForms.Cursor.Position));
@@ -98,9 +98,9 @@ public partial class App : Application
         _power = new PowerWatcher();
         _power.LightsWanted += OnLightsWanted;
         // lights we switched off before a shutdown or a crash come back now
-        if (_settings.PowerOffEffect != 0) Task.Run(() => OnLightsWanted(true));
+        if (_settings.LightsAreOut) Task.Run(() => OnLightsWanted(true));
 
-        _games = new GameWatcher(_keyboard, _settings, p => _flyout.ApplyProfile(p, store: false));
+        _games = new GameWatcher(_keyboards, _settings, p => _flyout.ApplyProfile(p, store: false));
 
         if (showPopup) _flyout.Toggle(WinForms.Cursor.Position);
     }
@@ -110,7 +110,6 @@ public partial class App : Application
 
     void SetLights(bool on, bool retry)
     {
-        if (_keyboard is null) return;
         lock (_settings)
         {
             if (retry)
@@ -124,14 +123,20 @@ public partial class App : Application
             {
                 _lightsBackTries = 0;
                 if (!_settings.FollowDisplay) return;
-                byte effect = _keyboard.LightsOut();
-                if (effect == 0) return;                // off already (by the user, or by us before): keep what we remembered
-                _settings.PowerOffEffect = effect;
+                foreach (var keyboard in _keyboards)
+                {
+                    byte effect = keyboard.LightsOut();
+                    // 0: not there, or off already (by the user, or by us before): keep what we remembered
+                    if (effect != 0) _settings.PowerOffEffects[keyboard.Id] = effect;
+                }
             }
             else
             {
-                if (_settings.PowerOffEffect == 0) return;
-                if (!_keyboard.LightsBack(_settings.PowerOffEffect))
+                if (!_settings.LightsAreOut) return;
+                foreach (var keyboard in _keyboards)
+                    if (_settings.PowerOffEffects.TryGetValue(keyboard.Id, out byte effect) && keyboard.LightsBack(effect))
+                        _settings.PowerOffEffects.Remove(keyboard.Id);
+                if (_settings.LightsAreOut)
                 {
                     // right after a resume the keyboard may not be back on the bus yet: keep the effect and try
                     // again, quickly at first and then slowly, one chain at a time
@@ -140,10 +145,10 @@ public partial class App : Application
                         _retryPending = true;
                         Task.Delay(++_lightsBackTries <= 10 ? 3000 : 30000).ContinueWith(_ => SetLights(true, retry: true));
                     }
+                    _settings.Save();
                     return;
                 }
                 _lightsBackTries = 0;
-                _settings.PowerOffEffect = 0;
             }
             _settings.Save();
         }
@@ -153,7 +158,7 @@ public partial class App : Application
     {
         _power?.Dispose();
         if (_tray is not null) { _tray.Visible = false; _tray.Dispose(); }
-        _keyboard?.Dispose();
+        foreach (var keyboard in _keyboards) keyboard.Dispose();
         base.OnExit(e);
     }
 }

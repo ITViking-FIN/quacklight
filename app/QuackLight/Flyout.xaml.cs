@@ -8,7 +8,9 @@ namespace QuackLight;
 
 public partial class Flyout : Window
 {
-    readonly Keyboard _keyboard;
+    readonly Keyboard[] _all;
+    Keyboard _keyboard;            // the one the popup shows
+    List<Keyboard> _present = [];  // those that answered when the popup opened
     readonly Settings _settings;
     LightState _state = new(1, 128, 0, 255, 127);
     bool _loading = true;          // true while the controls are being set from code (and while the window is built)
@@ -18,11 +20,12 @@ public partial class Flyout : Window
     DateTime _hiddenAt;
     System.Drawing.Point _anchor;  // where the tray icon was clicked, in screen pixels
 
-    public Flyout(Keyboard keyboard, Settings settings)
+    public Flyout(Keyboard[] keyboards, Settings settings)
     {
         InitializeComponent();
-        _keyboard = keyboard;
+        _all = keyboards;
         _settings = settings;
+        _keyboard = _all.FirstOrDefault(k => k.Id == _settings.Keyboard) ?? _all[0];
         HeaderIcon.Source = KeyboardIcon.Create();
         Wheel.ColorChanged += (_, _) => OnWheelChanged();
         Keys.KeyPainted += PaintKey;
@@ -66,14 +69,23 @@ public partial class Flyout : Window
 
     async Task RefreshAsync()
     {
-        var read = await Task.Run(_keyboard.Read);
-        var leds = read is null ? null : await Task.Run(() => _keyboard.ReadLeds(Keys.LedCount));
+        var states = await Task.Run(() => _all.Select(k => (keyboard: k, state: k.Read())).ToList());
+        _present = [.. states.Where(s => s.state is not null).Select(s => s.keyboard)];
+        // stay with the chosen keyboard if it is there; otherwise show one that is
+        var show = _present.Contains(_keyboard) ? _keyboard : _present.FirstOrDefault() ?? _keyboard;
+        if (show != _keyboard) Use(show);
+        Switch.Content = _keyboard.Name + "  \uE70D";
+        Switch.Visibility = _present.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        var read = states.First(s => s.keyboard == _keyboard).state;
+        var keyboard = _keyboard;
+        var leds = read is null ? null : await Task.Run(keyboard.ReadLeds);
+        if (keyboard != _keyboard) return;         // switched meanwhile
         _ledsKnown = leds is not null;
         if (leds is not null) Keys.SetColors([.. leds.Select(l => Color.FromRgb(l.r, l.g, l.b))]);
         if (read is { } state)
         {
             _state = state;
-            if (state.Effect != 0) _settings.LastEffect = state.Effect;
+            if (state.Effect != 0) Last = state.Effect;
         }
         ShowState(connected: read is not null);
     }
@@ -104,8 +116,8 @@ public partial class Flyout : Window
         SpeedText.Text = $"{Speed.Value:0}%";
         TailText.Text = $"{Tail.Value:0}%";
         ReturnText.Text = $"{Return.Value:0}%";
-        Painter.Visibility = effect.Id == Keyboard.PerKeyEffect ? Visibility.Visible : Visibility.Collapsed;
-        TailRow.Visibility = effect.Id == Keyboard.ScannerEffect ? Visibility.Visible : Visibility.Collapsed;
+        Painter.Visibility = effect.Id == _keyboard.PerKeyEffect ? Visibility.Visible : Visibility.Collapsed;
+        TailRow.Visibility = effect.Id == _keyboard.ScannerEffect ? Visibility.Visible : Visibility.Collapsed;
         UpdateTiles();
     }
 
@@ -114,9 +126,39 @@ public partial class Flyout : Window
     {
         get
         {
-            byte id = _state.Effect != 0 ? _state.Effect : _settings.LastEffect;
-            return Keyboard.Effects.FirstOrDefault(e => e.Id == id) ?? Keyboard.Effects[0];
+            byte id = _state.Effect != 0 ? _state.Effect : Last;
+            return _keyboard.Effects.FirstOrDefault(e => e.Id == id) ?? _keyboard.Effects[0];
         }
+    }
+
+    /// <summary>The shown keyboard's effect to return to when its lights are switched back on.</summary>
+    byte Last
+    {
+        get => _settings.LastEffects.TryGetValue(_keyboard.Id, out byte id) ? id : _keyboard.Effects[0].Id;
+        set => _settings.LastEffects[_keyboard.Id] = value;
+    }
+
+    /// <summary>Makes another keyboard the one the popup shows.</summary>
+    void Use(Keyboard keyboard)
+    {
+        if (_dirty) { _keyboard.SaveToKeyboard(); _dirty = false; }
+        _keyboard = keyboard;
+        _settings.Keyboard = keyboard.Id;
+        _ledsKnown = false;
+        BuildEffectTiles();
+        ShowProfiles();
+    }
+
+    void Switch_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = Switch, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var keyboard in _present)
+        {
+            var item = new MenuItem { Header = keyboard.Name, IsCheckable = true, IsChecked = keyboard == _keyboard };
+            item.Click += (_, _) => { if (keyboard != _keyboard) { Use(keyboard); _ = RefreshAsync(); } };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 
     void Send()
@@ -134,7 +176,7 @@ public partial class Flyout : Window
         }
         else
         {
-            if (_state.Effect != 0) _settings.LastEffect = _state.Effect;
+            if (_state.Effect != 0) Last = _state.Effect;
             _state.Effect = 0;                 // effect 0 switches the LEDs off
         }
         Send();
@@ -179,7 +221,7 @@ public partial class Flyout : Window
 
     void ShowProfiles()
     {
-        var profiles = ProfileStore.All();
+        var profiles = ProfileStore.All().Where(p => p.Keyboard == _keyboard.Id).ToList();     // a profile fits one keyboard model
         ProfileList.Children.Clear();
         NoProfiles.Visibility = profiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (var profile in profiles)
@@ -252,17 +294,27 @@ public partial class Flyout : Window
     /// <param name="store">Also store it in the keyboard (not wanted for automatic switches, to spare its memory).</param>
     public void ApplyProfile(Profile profile, bool store = true)
     {
-        _state = profile.State;
-        if (_state.Effect != 0) _settings.LastEffect = _state.Effect;
+        var keyboard = _all.FirstOrDefault(k => k.Id == profile.Keyboard);
+        if (keyboard is null) return;              // for a keyboard model this version does not know
+        var state = profile.State;
+        if (state.Effect != 0) _settings.LastEffects[keyboard.Id] = state.Effect;
         var leds = profile.LedColors();
-        if (leds.Length == Keys.LedCount)
+        bool withLeds = leds.Length > 0 && leds.Length == keyboard.LedCount;
+        if (withLeds)
+            foreach (var group in leds.Select((c, i) => (c, i)).GroupBy(x => x.c, x => x.i))
+                keyboard.SetLeds(group, group.Key.r, group.Key.g, group.Key.b);
+        keyboard.Apply(state, all: true);
+        if (keyboard != _keyboard)                 // not the one the popup shows: nothing to update here
+        {
+            if (store) keyboard.SaveToKeyboard();
+            return;
+        }
+        _state = state;
+        if (withLeds && leds.Length == Keys.LedCount)
         {
             _ledsKnown = true;
             Keys.SetColors([.. leds.Select(l => Color.FromRgb(l.r, l.g, l.b))]);
-            foreach (var group in leds.Select((c, i) => (c, i)).GroupBy(x => x.c, x => x.i))
-                _keyboard.SetLeds(group, group.Key.r, group.Key.g, group.Key.b);
         }
-        _keyboard.Apply(_state, all: true);
         if (IsVisible)
         {
             _dirty = true;                     // stored in the keyboard when the popup closes
@@ -289,8 +341,8 @@ public partial class Flyout : Window
         string name = ProfileStore.CleanName(ProfileName.Text);
         if (name.Length == 0) { ProfileName.Focus(); return; }
         // without a successful read the picture is not the keyboard's colours: then the profile carries none
-        var leds = _ledsKnown ? Keys.GetColors().Select(c => (c.R, c.G, c.B)) : [];
-        try { ProfileStore.Save(Profile.From(name, _state, leds)); }
+        var leds = _ledsKnown && _keyboard.LedCount > 0 ? Keys.GetColors().Select(c => (c.R, c.G, c.B)) : [];
+        try { ProfileStore.Save(Profile.From(name, _keyboard, _state, leds)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(this, "The profile could not be saved: " + ex.Message, "QuackLight", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -343,7 +395,7 @@ public partial class Flyout : Window
 
     void SelectEffect(Effect effect)
     {
-        _settings.LastEffect = effect.Id;
+        Last = effect.Id;
         _state.Effect = effect.Id;             // choosing an effect also switches the lights on
         Send();
     }
@@ -351,7 +403,9 @@ public partial class Flyout : Window
     /// <summary>Builds one tile per effect, grouped by type.</summary>
     void BuildEffectTiles()
     {
-        foreach (var group in Keyboard.Effects.GroupBy(e => e.Group))
+        EffectGroups.Children.Clear();
+        _tiles.Clear();
+        foreach (var group in _keyboard.Effects.GroupBy(e => e.Group))
         {
             var tiles = new WrapPanel();
             foreach (var effect in group)
@@ -383,7 +437,7 @@ public partial class Flyout : Window
     void UpdateTiles()
     {
         byte current = CurrentEffect.Id;
-        foreach (var effect in Keyboard.Effects)
+        foreach (var effect in _keyboard.Effects)
         {
             var (frame, picture, label) = _tiles[effect.Id];
             picture.Background = EffectPreview.Create(effect, Wheel.Hue, Wheel.Saturation);

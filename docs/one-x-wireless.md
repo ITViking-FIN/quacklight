@@ -60,6 +60,22 @@ Settings bytes after the effect id are `<variant> <R> <G> <B> <brightness> <spee
     a header (`00 55 04 03 00 00 6e`, where `6e` = 110 keys).
   - `0f 07 02 00` and `11 07 01 00 55 <n> 00 00 00 00` followed; meaning unknown.
 
+## What the configurator's own script shows (third look)
+
+Reading the page's JavaScript settled most of the guesses above. Corrections:
+
+- `05 <index> 00` does not only read: it **selects** the effect with that index (firmware id minus 1, halved)
+  and returns its stored values. Index `66` means "the one showing" and changes nothing. The firmware has 29
+  effect slots (ids `01` to `39`, odd numbers); the configurator names only some of them.
+- The values in a set command are `<effect> <speed> <R> <G> <B> <brightness> <flag>`: speed 0 (fast) to 9
+  (slow), brightness 0 to 9, flag `08` = random colours (breathing, reactive, ripple, analog reactive).
+  Rainbow (`15`) has nine values: `... <brightness> <palette> 02 <direction>`.
+- Set command `08` is sent while dragging, `07` when a choice is made.
+- "Light off" in the page sends a set command without values (`66 07 07 66`), which looks like an accident of
+  its code. QuackLight uses brightness 0 for "off".
+- The same protocol carries firmware-update commands (`a2`, `a5`, `e0`, `e6`, `ea`). QuackLight's driver
+  (`app/QuackLight/OneXKeyboard.cs`) refuses to send anything but `05`, `07` and `08`.
+
 ## Open questions
 
 - The exact header of the per-key write, and the `0f 07` / `11 07` messages after it.

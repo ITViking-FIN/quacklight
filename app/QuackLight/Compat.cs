@@ -63,7 +63,7 @@ static class Compat
     }
 }
 
-/// <summary>Leaves a property out of the JSON file.</summary>
+/// <summary>Keeps a property out of the JSON that is written. It is still read, so that old files keep working.</summary>
 [AttributeUsage(AttributeTargets.Property)]
 sealed class JsonIgnoreAttribute : Attribute { }
 
@@ -90,9 +90,9 @@ static class Json
         return text.ToString();
     }
 
-    static IEnumerable<PropertyInfo> Properties(Type type) =>
+    static IEnumerable<PropertyInfo> Properties(Type type, bool writing = false) =>
         type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.GetSetMethod() is not null && p.GetCustomAttribute<JsonIgnoreAttribute>() is null);
+            .Where(p => p.CanRead && p.GetSetMethod() is not null && !(writing && p.GetCustomAttribute<JsonIgnoreAttribute>() is not null));
 
     // ---- text to values: Dictionary<string, object?>, List<object?>, string, double, bool, null ----
 
@@ -239,7 +239,7 @@ static class Json
                 WriteMembers(text, depth, '[', ']', list.Cast<object?>().Select(item => ((string?)null, item)));
                 break;
             default:
-                WriteMembers(text, depth, '{', '}', Properties(value.GetType()).Select(p => ((string?)p.Name, (object?)p.GetValue(value))));
+                WriteMembers(text, depth, '{', '}', Properties(value.GetType(), writing: true).Select(p => ((string?)p.Name, (object?)p.GetValue(value))));
                 break;
         }
     }
