@@ -56,7 +56,7 @@ and is not part of this repository.
 | Lights follow the displays | working for display-off and sleep; hibernate and shutdown not yet tested |
 | Profiles per app | working |
 | Setup wizard: pages, app install, uninstall entry | tested |
-| Setup wizard: installing the firmware | working when started from this firmware (Fn + Esc); from Ducky's firmware (D + L) not yet tested |
+| Setup wizard: installing the firmware | working, from Ducky's firmware (D + L) and from this firmware (Fn + Esc) |
 | Uninstall | written, not yet tested |
 
 ## The keyboard
