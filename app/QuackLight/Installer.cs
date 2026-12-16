@@ -58,8 +58,8 @@ public static class Installer
         return new(KeyboardKind.None);
     }
 
-    /// <summary>Copies this program to its install folder and registers it. Returns the installed exe.</summary>
-    public static string InstallApp(bool startWithWindows)
+    /// <summary>Copies this program to its install folder and registers it.</summary>
+    public static void InstallApp(bool startWithWindows)
     {
         StopRunningCopies();
         string self = Environment.ProcessPath ?? throw new InvalidOperationException("cannot find this program's file");
@@ -92,12 +92,7 @@ public static class Installer
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
             key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         }
-        using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
-        {
-            if (startWithWindows) run.SetValue("QuackLight", $"\"{InstalledExe}\"");
-            else run.DeleteValue("QuackLight", false);
-        }
-        return InstalledExe;
+        Autostart.Set(startWithWindows, InstalledExe);
     }
 
     /// <summary>Removes the app from this PC. The keyboard and its firmware are not touched.</summary>

@@ -53,10 +53,11 @@ public static class Autostart
         }
     }
 
-    public static void Set(bool enabled)
+    /// <summary>Starts this program with Windows, or the given one (the wizard registers the installed copy).</summary>
+    public static void Set(bool enabled, string? exe = null)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) key.SetValue(Name, $"\"{Environment.ProcessPath}\"");
+        if (enabled) key.SetValue(Name, $"\"{exe ?? Environment.ProcessPath}\"");
         else key.DeleteValue(Name, throwOnMissingValue: false);
     }
 }
