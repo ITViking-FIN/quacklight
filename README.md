@@ -53,10 +53,11 @@ and is not part of this repository.
 | Custom effects and their settings | working |
 | Per-key colours and painting | working |
 | Profiles on the PC | working |
-| Lights follow the displays | working when the displays switch off; sleep, hibernate and shutdown not yet tested |
-| Profiles per app | written, not yet tested |
+| Lights follow the displays | working for display-off and sleep; hibernate and shutdown not yet tested |
+| Profiles per app | working |
 | Setup wizard: pages, app install, uninstall entry | tested |
-| Setup wizard: installing the firmware | written, not yet tested on a keyboard |
+| Setup wizard: installing the firmware | working when started from this firmware (Fn + Esc); from Ducky's firmware (D + L) not yet tested |
+| Uninstall | written, not yet tested |
 
 ## The keyboard
 
