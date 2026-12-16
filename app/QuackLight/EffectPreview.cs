@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>Small still pictures that hint at what each effect looks like, in the chosen colour.</summary>
 public static class EffectPreview

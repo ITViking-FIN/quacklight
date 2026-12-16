@@ -3,7 +3,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>
 /// Round hue/saturation picker: hue around the rim, white at the centre.

@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 public partial class Flyout : Window
 {

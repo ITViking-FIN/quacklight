@@ -1,6 +1,6 @@
 using HidSharp;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>Lighting state as the firmware stores it (all values 0-255).</summary>
 public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed, byte ScannerTail = 255, byte ScannerReturn = 150);

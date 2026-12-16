@@ -1,4 +1,4 @@
-# RGB Keyboard for Ducky One 3
+# QuackLight
 
 A small Windows tray tool for the lighting of the full-size **Ducky One 3 RGB**: colour, brightness, effects,
 per-key colours and profiles. Ducky ships no software for this keyboard, and its firmware has no command for a PC
@@ -29,11 +29,11 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 
 ## Installing
 
-`DuckyRgbSetup.exe` is a step-by-step wizard. It finds the keyboard, guides you through putting it in update mode
+`QuackLightSetup.exe` is a step-by-step wizard. It finds the keyboard, guides you through putting it in update mode
 (unplug, hold D + L, plug in), installs the firmware and then the tray tool. It needs no administrator rights and
 no .NET installation.
 
-Build it with `tools/build-setup.ps1` (after building the firmware, see below). The result is `dist/DuckyRgbSetup.exe`.
+Build it with `tools/build-setup.ps1` (after building the firmware, see below). The result is `dist/QuackLightSetup.exe`.
 
 Removing the tool: "Installed apps" in Windows Settings. That removes the app only; the keyboard keeps its firmware.
 
@@ -73,7 +73,7 @@ and is not part of this repository.
 
 - QMK port of the full-size ANSI board by doombadroid: [qmk/qmk_firmware#26499](https://github.com/qmk/qmk_firmware/pull/26499)
 - Bootloader tools by mdmower: [ducky-one3-isp](https://github.com/mdmower/ducky-one3-isp). The wizard's
-  flashing code (`app/DuckyRgb/Isp.cs`) follows that project's protocol description and safety checks.
+  flashing code (`app/QuackLight/Isp.cs`) follows that project's protocol description and safety checks.
 
 ## Safety
 
@@ -90,7 +90,7 @@ and is not part of this repository.
 | Step | Command |
 |---|---|
 | Firmware (in WSL, after `tools/wsl-root-setup.sh` once) | `tools/wsl-build-qmk.sh nordic` |
-| Tray tool for development | `dotnet build app/DuckyRgb -c Release` |
+| Tray tool for development | `dotnet build app/QuackLight -c Release` |
 | Setup program | `tools/build-setup.ps1` |
 
 ## Layout of this repository

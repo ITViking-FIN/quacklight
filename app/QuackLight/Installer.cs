@@ -4,7 +4,7 @@ using System.Text;
 using HidSharp;
 using Microsoft.Win32;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 public enum KeyboardKind { None, Stock, Qmk, Bootloader, OtherModel }
 
@@ -14,14 +14,14 @@ public record KeyboardSeen(KeyboardKind Kind, string Detail = "");
 /// <summary>Everything the wizard does outside its window: finding the keyboard, installing and removing the app.</summary>
 public static class Installer
 {
-    public const string ProductName = "RGB Keyboard for Ducky One 3";
-    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DuckyRgb";
+    public const string ProductName = "QuackLight";
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\QuackLight";
 
     public static readonly string InstallDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "DuckyRgb");
-    public static readonly string InstalledExe = Path.Combine(InstallDir, "DuckyRgb.exe");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "QuackLight");
+    public static readonly string InstalledExe = Path.Combine(InstallDir, "QuackLight.exe");
     static readonly string Shortcut = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.Programs), "RGB Keyboard.lnk");
+        Environment.GetFolderPath(Environment.SpecialFolder.Programs), "QuackLight.lnk");
 
     const int DuckyVid = 0x3233, QmkPid = 0x2108, One3RgbPid = 0x1311;
     /// <summary>Other One 3 models (Ducky's firmware). This project's firmware is not for them.</summary>
@@ -33,7 +33,7 @@ public static class Installer
     /// <summary>The firmware image built into this program, or null if it was built without one.</summary>
     public static byte[]? Firmware()
     {
-        using var stream = typeof(Installer).Assembly.GetManifestResourceStream("DuckyRgb.firmware.bin");
+        using var stream = typeof(Installer).Assembly.GetManifestResourceStream("QuackLight.firmware.bin");
         if (stream is null) return null;
         using var ms = new MemoryStream();
         stream.CopyTo(ms);
@@ -70,7 +70,7 @@ public static class Installer
         if (!Path.GetFullPath(sourceDir).Equals(Path.GetFullPath(InstallDir), StringComparison.OrdinalIgnoreCase))
         {
             foreach (string old in Directory.GetFiles(InstallDir)) File.Delete(old);
-            if (File.Exists(Path.Combine(sourceDir, "DuckyRgb.dll")))
+            if (File.Exists(Path.Combine(sourceDir, "QuackLight.dll")))
             {
                 // a development build: the program is several files
                 foreach (string file in Directory.GetFiles(sourceDir)) File.Copy(file, Path.Combine(InstallDir, Path.GetFileName(file)), true);
@@ -95,8 +95,8 @@ public static class Installer
         }
         using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
         {
-            if (startWithWindows) run.SetValue("DuckyRgb", $"\"{InstalledExe}\"");
-            else run.DeleteValue("DuckyRgb", false);
+            if (startWithWindows) run.SetValue("QuackLight", $"\"{InstalledExe}\"");
+            else run.DeleteValue("QuackLight", false);
         }
         return InstalledExe;
     }
@@ -124,7 +124,7 @@ public static class Installer
     static void StopRunningCopies()
     {
         int me = Environment.ProcessId;
-        foreach (var p in Process.GetProcessesByName("DuckyRgb"))
+        foreach (var p in Process.GetProcessesByName("QuackLight"))
         {
             try { if (p.Id != me) { p.Kill(); p.WaitForExit(5000); } }
             catch (Exception) { }
@@ -142,7 +142,7 @@ public static class Installer
             dynamic link = shell.CreateShortcut(Shortcut);
             link.TargetPath = InstalledExe;
             link.WorkingDirectory = InstallDir;
-            link.Description = "RGB Keyboard";
+            link.Description = "QuackLight";
             link.Save();
         }
         catch (Exception) { /* a missing shortcut is not worth failing the install for */ }

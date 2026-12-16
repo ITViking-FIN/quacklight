@@ -2,13 +2,13 @@ using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>The few things the app remembers itself; the lighting itself lives in the keyboard.</summary>
 public sealed class Settings
 {
     static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DuckyRgb", "settings.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QuackLight", "settings.json");
 
     /// <summary>Effect to return to when the lights are switched back on.</summary>
     public byte LastEffect { get; set; } = 1;
@@ -43,7 +43,7 @@ public sealed class Settings
 /// <summary>"Start with Windows" through the current user's Run key.</summary>
 public static class Autostart
 {
-    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "DuckyRgb";
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "QuackLight";
 
     public static bool IsEnabled
     {

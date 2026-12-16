@@ -10,7 +10,7 @@
 using System.Diagnostics;
 using HidSharp;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 public record ChipInfo(byte BootloaderVersion, uint Pdid, uint Config0, uint Config1);
 

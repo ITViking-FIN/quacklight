@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>
 /// Tells the app when the keyboard lights should go dark and when they should come back:
@@ -22,7 +22,7 @@ public sealed class PowerWatcher : IDisposable
     public PowerWatcher()
     {
         // a hidden top-level window: those receive the power and shutdown messages
-        _window = new HwndSource(new HwndSourceParameters("DuckyRgb.Power") { Width = 0, Height = 0, WindowStyle = unchecked((int)0x80000000) });
+        _window = new HwndSource(new HwndSourceParameters("QuackLight.Power") { Width = 0, Height = 0, WindowStyle = unchecked((int)0x80000000) });
         _window.AddHook(WndProc);
         _registration = RegisterPowerSettingNotification(_window.Handle, ref ConsoleDisplayState, 0);
     }

@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>The keyboard outline used in the popup header and as the tray icon.</summary>
 public static class KeyboardIcon

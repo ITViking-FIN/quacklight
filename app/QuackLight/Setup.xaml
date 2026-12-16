@@ -1,8 +1,8 @@
-<Window x:Class="DuckyRgb.Setup"
+<Window x:Class="QuackLight.Setup"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:DuckyRgb"
-        Title="RGB Keyboard for Ducky One 3: setup" Width="720" Height="760" ResizeMode="CanMinimize"
+        xmlns:local="clr-namespace:QuackLight"
+        Title="QuackLight setup" Width="720" Height="760" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Panel}" Foreground="{StaticResource Text}"
         FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
@@ -48,7 +48,7 @@
         <!-- header -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
             <Image x:Name="HeaderIcon" Width="40" Height="28"/>
-            <TextBlock Text="RGB Keyboard" FontSize="18" FontWeight="SemiBold" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock Text="QuackLight" FontSize="18" FontWeight="SemiBold" Margin="14,0,0,0" VerticalAlignment="Center"/>
             <TextBlock x:Name="StepText" Style="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </DockPanel>
 

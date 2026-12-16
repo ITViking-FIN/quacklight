@@ -1,4 +1,4 @@
-"""Generate the app's key layout (app/DuckyRgb/layout.json) from the firmware's keyboard.json.
+"""Generate the app's key layout (app/QuackLight/layout.json) from the firmware's keyboard.json.
 
     python gen-layout.py
 
@@ -71,6 +71,6 @@ for key, code in zip(keys, codes):
 
 used = sorted(i for k in out for i in k["leds"])
 assert used == list(range(len(leds))), "every LED must belong to exactly one key"
-target = root / "app/DuckyRgb/layout.json"
+target = root / "app/QuackLight/layout.json"
 target.write_text(json.dumps({"ledCount": len(leds), "keys": out}, ensure_ascii=False, indent=None, separators=(",", ":")).replace('},{', '},\n{'), encoding="utf-8", newline="\n")
 print(f"{len(out)} keys, {len(leds)} LEDs -> {target}")

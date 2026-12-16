@@ -7,8 +7,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>DuckyRgb</AssemblyName>
-    <RootNamespace>DuckyRgb</RootNamespace>
+    <AssemblyName>QuackLight</AssemblyName>
+    <RootNamespace>QuackLight</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
   </PropertyGroup>
@@ -18,9 +18,9 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
-    <EmbeddedResource Include="layout.json" LogicalName="DuckyRgb.layout.json" />
+    <EmbeddedResource Include="layout.json" LogicalName="QuackLight.layout.json" />
     <!-- the firmware the installer wizard puts on the keyboard; build it first with tools/wsl-build-qmk.sh nordic -->
-    <EmbeddedResource Include="..\..\build\ducky_one3_rgb_nordic.bin" LogicalName="DuckyRgb.firmware.bin"
+    <EmbeddedResource Include="..\..\build\ducky_one3_rgb_nordic.bin" LogicalName="QuackLight.firmware.bin"
                       Condition="Exists('..\..\build\ducky_one3_rgb_nordic.bin')" />
   </ItemGroup>
 

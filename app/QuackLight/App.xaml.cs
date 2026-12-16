@@ -2,10 +2,10 @@ using System.IO;
 using System.Windows;
 using WinForms = System.Windows.Forms;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>
-/// One program, two faces. Started as "DuckyRgbSetup.exe" (or with --setup) it is the installer wizard;
+/// One program, two faces. Started as "QuackLightSetup.exe" (or with --setup) it is the installer wizard;
 /// otherwise it is the tray tool.
 /// </summary>
 public partial class App : Application
@@ -34,7 +34,7 @@ public partial class App : Application
         }
 
         string exe = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
-        if (e.Args.Contains("--setup") || exe.StartsWith("DuckyRgbSetup", StringComparison.OrdinalIgnoreCase))
+        if (e.Args.Contains("--setup") || exe.StartsWith("QuackLightSetup", StringComparison.OrdinalIgnoreCase))
         {
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow = new Setup();
@@ -47,7 +47,7 @@ public partial class App : Application
 
     void StartTray(bool showPopup)
     {
-        _single = new Mutex(true, "DuckyRgb.SingleInstance", out bool first);
+        _single = new Mutex(true, "QuackLight.SingleInstance", out bool first);
         if (!first) { Shutdown(); return; }
 
         _settings = Settings.Load();
@@ -79,7 +79,7 @@ public partial class App : Application
         _tray = new WinForms.NotifyIcon
         {
             Icon = KeyboardIcon.CreateIcon(WinForms.SystemInformation.SmallIconSize.Width),
-            Text = "RGB Keyboard",
+            Text = "QuackLight",
             ContextMenuStrip = menu,
             Visible = true,
         };

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>
 /// Per-app profiles: when an app that has a profile linked to it comes to the front, that profile is

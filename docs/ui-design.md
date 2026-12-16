@@ -12,7 +12,7 @@ A small flyout that opens above the notification area when the tray icon is clic
 
 | Area | Element | Behaviour |
 |---|---|---|
-| Header, left | Keyboard icon (purple outline) and the title "RGB Keyboard" | Static |
+| Header, left | Keyboard icon (purple outline) and the title "QuackLight" | Static |
 | Header, right | Pill toggle, "ON" with the knob to the right | Lights on or off |
 | Header, far right | Gear icon, separated by a thin vertical line | Opens settings |
 | Centre | Round colour wheel: hue around the rim, fading to white at the centre | Click or drag the ring-shaped handle to pick the colour; the handle is filled with the picked colour |

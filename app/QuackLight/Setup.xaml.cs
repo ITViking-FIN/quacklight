@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>
 /// The installer wizard: find the keyboard, put it in update mode, install the firmware, install the app.

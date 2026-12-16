@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json;
 
-namespace DuckyRgb;
+namespace QuackLight;
 
 /// <summary>A complete lighting setup: the effect with its settings, and the per-key colours.</summary>
 public sealed class Profile
@@ -40,11 +40,11 @@ public sealed class Profile
     }
 }
 
-/// <summary>Profiles are kept as one JSON file each in %AppData%\DuckyRgb\profiles.</summary>
+/// <summary>Profiles are kept as one JSON file each in %AppData%\QuackLight\profiles.</summary>
 public static class ProfileStore
 {
     public static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DuckyRgb", "profiles");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QuackLight", "profiles");
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
