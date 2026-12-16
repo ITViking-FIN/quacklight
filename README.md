@@ -5,15 +5,15 @@ per-key colours and profiles. Ducky ships no software for this keyboard, and its
 to set key colours, so this project replaces the firmware with one based on QMK and adds a desktop tool that
 talks to it.
 
-From version 1.1 (in development, branch `onex`) it also controls the **Ducky One X Wireless** over its USB cable,
-with the firmware that keyboard already has.
+It also controls the **Ducky One X Wireless** over its USB cable, with the firmware that keyboard already has.
 
 ![The tray popup: on/off switch, colour wheel and brightness](docs/tray-popup.png)
 
 ## Highlights
 
-- **Full RGB control from the PC:** colour wheel, brightness, speed and 30 lighting effects, from a small tray popup.
-- **Per-key colours:** paint the keys on a picture of the keyboard.
+- **Full RGB control from the PC:** colour wheel, brightness, speed and lighting effects (30 on the One 3, 11 on the One X), from a small tray popup.
+- **Per-key colours** (One 3): paint the keys on a picture of the keyboard.
+- **Two keyboards:** the One 3 RGB (with this project's firmware) and the One X Wireless (as it is), switched in the popup.
 - **Profiles:** save complete lighting setups and switch between them from the panel or the tray menu.
 - **App-aware:** link a profile to an app; it applies while that app is in front, and the previous lighting returns afterwards.
 - **Follows the screen:** the keyboard goes dark when the displays switch off or the PC sleeps, and lights up again with them.
@@ -30,7 +30,7 @@ This is an independent hobby project. It is not made, endorsed or supported by D
 |---|---|
 | Ducky One 3 RGB, full-size, Nordic ISO | developed and tested on this one |
 | Ducky One 3 RGB, full-size, other ISO layouts and ANSI | should work (same board); key labels in the painting view are Nordic |
-| Ducky One X Wireless (version 1.1, in development) | colour, brightness, speed and 11 effects over the USB cable; no firmware change; no per-key colours yet. Notes on its protocol: [`docs/one-x-wireless.md`](docs/one-x-wireless.md) |
+| Ducky One X Wireless | colour, brightness, speed and 11 effects over the USB cable; no firmware change; no per-key colours yet. Tested on one keyboard (Nordic ISO). Notes on its protocol: [`docs/one-x-wireless.md`](docs/one-x-wireless.md) |
 | Other One 3 models (TKL, SF, Mini, non-RGB) | not supported; the setup refuses them when it sees them in normal mode |
 
 ## Installing
@@ -70,6 +70,8 @@ and is not part of this repository.
 | Setup wizard: pages, app install, uninstall entry | tested |
 | Setup wizard: installing the firmware | working, from Ducky's firmware (D + L) and from this firmware (Fn + Esc) |
 | Uninstall | working |
+| One X Wireless: colour, brightness, speed, effects, profiles | working |
+| One X Wireless: per-key colours, rainbow palette and direction | not yet |
 
 ## The keyboard
 

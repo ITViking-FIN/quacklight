@@ -1,11 +1,14 @@
 # Tray app
 
-`QuackLight` is a Windows tray tool (C#, WPF, .NET Framework 4.8) for the keyboard running this project's QMK firmware.
+`QuackLight` is a Windows tray tool (C#, WPF, .NET Framework 4.8) for the Ducky One 3 RGB running this project's QMK firmware and for the Ducky One X Wireless with its own firmware.
 Click the tray icon for the popup: lights on/off, colour wheel, brightness, and under "Advanced options"
 the effect and its speed. The design it follows is in [`docs/ui-design.md`](../docs/ui-design.md).
 
 - Changes are sent while you drag. When the popup closes, the lighting is saved in the keyboard.
-- The app talks to the keyboard over VIA raw HID (`Keyboard.cs`), using the HidSharp library.
+- `Keyboard.cs` holds what the keyboards have in common. `One3Keyboard.cs` talks VIA raw HID to the QMK firmware;
+  `OneXKeyboard.cs` talks the protocol of Ducky's web configurator (see `docs/one-x-wireless.md`) and sends only its
+  three lighting commands. Both use the HidSharp library. With more than one keyboard connected, the popup shows
+  which one it controls; click the name to switch.
 - Its own settings (last effect, whether "Advanced options" is open, lights following the displays, the
   profiles linked to apps) are in `%AppData%\QuackLight\settings.json`. Unexpected errors go to `error.log` there.
 
