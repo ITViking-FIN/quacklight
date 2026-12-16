@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text.Json;
 
 namespace QuackLight;
@@ -30,13 +29,8 @@ public sealed class Profile
 
     public (byte r, byte g, byte b)[] LedColors()
     {
-        var result = new (byte, byte, byte)[Leds.Length / 6];
-        for (int i = 0; i < result.Length; i++)
-        {
-            result[i] = (Convert.ToByte(Leds.Substring(i * 6, 2), 16), Convert.ToByte(Leds.Substring(i * 6 + 2, 2), 16),
-                         Convert.ToByte(Leds.Substring(i * 6 + 4, 2), 16));
-        }
-        return result;
+        byte[] rgb = Convert.FromHexString(Leds.AsSpan(0, Leds.Length / 6 * 6));
+        return [.. rgb.Chunk(3).Select(c => (c[0], c[1], c[2]))];
     }
 }
 

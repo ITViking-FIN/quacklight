@@ -26,9 +26,9 @@ public partial class Flyout : Window
         Wheel.ColorChanged += (_, _) => OnWheelChanged();
         Keys.KeyPainted += PaintKey;
         Keys.ColorPicked += PickColor;
-        Deactivated += (_, _) => Close(save: true);
+        Deactivated += (_, _) => Dismiss();
         SizeChanged += (_, _) => { if (IsVisible) Place(); };
-        PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(save: true); };
+        PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Dismiss(); };
         BuildEffectTiles();
         ShowProfiles();
         SetAdvanced(_settings.AdvancedOpen);
@@ -38,7 +38,7 @@ public partial class Flyout : Window
     /// <summary>Opens the popup above the clicked tray icon, or closes it if it is open.</summary>
     public void Toggle(System.Drawing.Point cursor)
     {
-        if (IsVisible) { Close(save: true); return; }
+        if (IsVisible) { Dismiss(); return; }
         // the click that closed the popup (by taking focus away) must not reopen it
         if ((DateTime.UtcNow - _hiddenAt).TotalMilliseconds < 300) return;
         _anchor = cursor;
@@ -50,12 +50,12 @@ public partial class Flyout : Window
         _ = RefreshAsync();
     }
 
-    void Close(bool save)
+    void Dismiss()
     {
         if (!IsVisible) return;
         _hiddenAt = DateTime.UtcNow;
         Hide();
-        if (save && _dirty)
+        if (_dirty)
         {
             _keyboard.SaveToKeyboard();      // keep the lighting after a replug
             _dirty = false;
@@ -390,7 +390,7 @@ public partial class Flyout : Window
         var follow = new MenuItem { Header = "Lights off when the screen sleeps", IsCheckable = true, IsChecked = _settings.FollowDisplay };
         follow.Click += (_, _) => { _settings.FollowDisplay = follow.IsChecked; _settings.Save(); };
         var exit = new MenuItem { Header = "Exit" };
-        exit.Click += (_, _) => { Close(save: true); Application.Current.Shutdown(); };
+        exit.Click += (_, _) => { Dismiss(); Application.Current.Shutdown(); };
         var menu = new ContextMenu { PlacementTarget = Gear, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         menu.Items.Add(autostart);
         menu.Items.Add(follow);

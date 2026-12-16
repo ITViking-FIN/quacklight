@@ -54,7 +54,7 @@ public partial class Setup : Window
             case Page.Mode:
                 _sawUnplugged = false;
                 Shortcut.Visibility = _startedOnQmk ? Visibility.Visible : Visibility.Collapsed;
-                Diagram.Highlight(Color.FromRgb(0x8B, 0x5C, 0xF6), "D", "L");
+                Diagram.Highlight(KeyboardIcon.Accent, "D", "L");
                 ModeStatus.Text = _startedOnQmk ? "Waiting for Fn + Esc, or for you to unplug the keyboard…" : "Waiting for you to unplug the keyboard…";
                 Next.IsEnabled = false;
                 break;
@@ -123,8 +123,6 @@ public partial class Setup : Window
         {
             if (_seen.Kind == KeyboardKind.Bootloader)
             {
-                Mark(Step1, true); Mark(Step2, true); Mark(Step3, true);
-                ModeStatus.Text = "The keyboard is in update mode. You can let go of the keys.";
                 Show(Page.Flash);
                 return;
             }

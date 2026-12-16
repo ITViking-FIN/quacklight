@@ -11,12 +11,16 @@
     <RootNamespace>QuackLight</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
+    <!-- the app is English only: leave out the frameworks' translated resources (13 languages, 6 MB of the setup) -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- WPF is the UI; WinForms is only used for the tray icon, so keep its names out of scope -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <!-- WPF projects drop System.IO from the implicit usings -->
+    <Using Include="System.IO" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
     <EmbeddedResource Include="layout.json" LogicalName="QuackLight.layout.json" />
     <!-- the firmware the installer wizard puts on the keyboard; build it first with tools/wsl-build-qmk.sh nordic -->

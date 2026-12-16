@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using WinForms = System.Windows.Forms;
 
@@ -25,15 +24,6 @@ public partial class App : Application
         try { Environment.CurrentDirectory = Path.GetTempPath(); } catch (Exception) { }
 
         if (e.Args.Contains("--uninstall")) { Installer.Uninstall(); Shutdown(); return; }
-
-        // test hook: enter the bootloader, read the chip's identity, leave again; writes nothing to the keyboard
-        int probe = Array.IndexOf(e.Args, "--probe-bootloader");
-        if (probe >= 0 && probe + 1 < e.Args.Length)
-        {
-            File.WriteAllText(e.Args[probe + 1], Installer.ProbeBootloader());
-            Shutdown();
-            return;
-        }
 
         string exe = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
         if (e.Args.Contains("--setup") || exe.StartsWith("QuackLightSetup", StringComparison.OrdinalIgnoreCase))

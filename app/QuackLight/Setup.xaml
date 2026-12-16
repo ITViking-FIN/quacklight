@@ -98,12 +98,10 @@
                 <TextBlock Style="{StaticResource H}" Text="Put the keyboard in update mode"/>
                 <TextBlock x:Name="Shortcut" Visibility="Collapsed" Margin="0,0,0,10"
                            Text="This keyboard already runs this project's firmware, so there is a shortcut: hold Fn and press Esc. The steps below work too."/>
-                <StackPanel x:Name="ManualSteps">
-                    <TextBlock x:Name="Step1" Style="{StaticResource Step}" Text="1.  Unplug the keyboard's USB cable."/>
-                    <TextBlock x:Name="Step2" Style="{StaticResource Step}" Text="2.  Hold down the D and L keys together."/>
-                    <TextBlock x:Name="Step3" Style="{StaticResource Step}" Text="3.  Still holding both keys, plug the cable back in."/>
-                    <TextBlock x:Name="Step4" Style="{StaticResource Step}" Text="4.  Let go of the keys."/>
-                </StackPanel>
+                <TextBlock x:Name="Step1" Style="{StaticResource Step}" Text="1.  Unplug the keyboard's USB cable."/>
+                <TextBlock Style="{StaticResource Step}" Text="2.  Hold down the D and L keys together."/>
+                <TextBlock Style="{StaticResource Step}" Text="3.  Still holding both keys, plug the cable back in."/>
+                <TextBlock Style="{StaticResource Step}" Text="4.  Let go of the keys."/>
                 <local:KeyboardView x:Name="Diagram" IsHitTestVisible="False" Margin="0,10,0,0"/>
                 <Border Background="{StaticResource Well}" CornerRadius="12" Padding="18,14" Margin="0,18,0,0">
                     <TextBlock x:Name="ModeStatus" FontSize="16" Text="Waiting for you to unplug the keyboard…"/>
@@ -128,7 +126,7 @@
                 <TextBlock Style="{StaticResource H}" Text="Install the tray tool"/>
                 <TextBlock x:Name="AppIntro" Text="The keyboard is ready. The last step puts the tray tool on this PC, for your user account only; no administrator rights are needed."/>
                 <CheckBox x:Name="StartWithWindows" IsChecked="True" Content="Start with Windows (recommended)"/>
-                <TextBlock Margin="24,4,0,0" Opacity="0.7" TextWrapping="Wrap"
+                <TextBlock Margin="24,4,0,0" Opacity="0.7"
                            Text="Per-app profiles and switching the lights off with the screen only work while the tray tool is running."/>
                 <TextBlock x:Name="AppError" Foreground="#FF8A80" Margin="0,16,0,0"/>
             </StackPanel>
