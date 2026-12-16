@@ -127,7 +127,9 @@
             <StackPanel x:Name="PageApp" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource H}" Text="Install the tray tool"/>
                 <TextBlock x:Name="AppIntro" Text="The keyboard is ready. The last step puts the tray tool on this PC, for your user account only; no administrator rights are needed."/>
-                <CheckBox x:Name="StartWithWindows" IsChecked="True" Content="Start with Windows (recommended: needed for per-app profiles and for switching the lights off with the screen)"/>
+                <CheckBox x:Name="StartWithWindows" IsChecked="True" Content="Start with Windows (recommended)"/>
+                <TextBlock Margin="24,4,0,0" Opacity="0.7" TextWrapping="Wrap"
+                           Text="Per-app profiles and switching the lights off with the screen only work while the tray tool is running."/>
                 <TextBlock x:Name="AppError" Foreground="#FF8A80" Margin="0,16,0,0"/>
             </StackPanel>
 
