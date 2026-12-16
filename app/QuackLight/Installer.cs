@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace QuackLight;
 
-public enum KeyboardKind { None, Stock, Qmk, Bootloader, OtherModel }
+public enum KeyboardKind { None, Stock, Qmk, Bootloader, OtherModel, OneX }
 
 /// <summary>What is plugged in, as far as the wizard can tell from USB.</summary>
 public record KeyboardSeen(KeyboardKind Kind, string Detail = "");
@@ -23,7 +23,7 @@ public static class Installer
     static readonly string Shortcut = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.Programs), "QuackLight.lnk");
 
-    const int DuckyVid = 0x3233, QmkPid = 0x2108, One3RgbPid = 0x1311;
+    const int DuckyVid = 0x3233, QmkPid = 0x2108, One3RgbPid = 0x1311, OneXPid = 0x0019;
     /// <summary>Other One 3 models (Ducky's firmware). This project's firmware is not for them.</summary>
     static readonly Dictionary<int, string> OtherModels = new()
     {
@@ -45,7 +45,9 @@ public static class Installer
     public static KeyboardSeen Detect()
     {
         if (Isp.Find() is not null) return new(KeyboardKind.Bootloader);
-        foreach (var dev in DeviceList.Local.GetHidDevices(DuckyVid))
+        var all = DeviceList.Local.GetHidDevices(DuckyVid).ToList();
+        // a One 3 comes first: it is the one that needs the firmware step
+        foreach (var dev in all)
         {
             if (dev.ProductID == QmkPid) return new(KeyboardKind.Qmk);
             if (dev.ProductID == One3RgbPid)
@@ -54,8 +56,10 @@ public static class Installer
                 try { version = dev.GetSerialNumber() ?? ""; } catch (Exception) { }      // e.g. "DK-V1.16-251110"
                 return new(KeyboardKind.Stock, version.Length >= 8 && version.StartsWith("DK-") ? version[3..8] : "");
             }
-            if (OtherModels.TryGetValue(dev.ProductID, out string? model)) return new(KeyboardKind.OtherModel, model);
         }
+        if (all.Any(d => d.ProductID == OneXPid)) return new(KeyboardKind.OneX);
+        foreach (var dev in all)
+            if (OtherModels.TryGetValue(dev.ProductID, out string? model)) return new(KeyboardKind.OtherModel, model);
         return new(KeyboardKind.None);
     }
 

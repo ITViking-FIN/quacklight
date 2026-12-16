@@ -108,6 +108,12 @@ public partial class Setup : Window
                     _startedOnQmk = false;
                     Next.IsEnabled = _firmware is not null && ConfirmModel.IsChecked == true;
                     break;
+                case KeyboardKind.OneX:
+                    FindStatus.Text = "Found: Ducky One X Wireless";
+                    FindDetail.Text = "This keyboard is controlled with the firmware it has, so nothing is installed on it. “Next” installs the tray tool. " +
+                                      "Its lighting can be changed while it is connected by cable. If you also have a One 3 RGB to set up, connect it now.";
+                    Next.IsEnabled = true;
+                    break;
                 case KeyboardKind.OtherModel:
                     FindStatus.Text = $"Found: Ducky {_seen.Detail}";
                     FindDetail.Text = "This model is not supported. The firmware in this setup is for the full-size One 3 RGB only, so nothing will be installed on it.";
@@ -115,11 +121,11 @@ public partial class Setup : Window
                     break;
                 default:
                     FindStatus.Text = "Looking for the keyboard…";
-                    FindDetail.Text = "No Ducky One 3 keyboard is connected yet.";
+                    FindDetail.Text = "No Ducky One 3 RGB or One X Wireless is connected yet.";
                     Next.IsEnabled = false;
                     break;
             }
-            if (_firmware is null) FindDetail.Text = "This build of the setup contains no firmware, so it can only install the tray tool.";
+            if (_firmware is null && _seen.Kind != KeyboardKind.OneX) FindDetail.Text = "This build of the setup contains no firmware, so it can only install the tray tool.";
         }
         else if (_page == Page.Mode)
         {
@@ -264,7 +270,10 @@ public partial class Setup : Window
         switch (_page)
         {
             case Page.Welcome: Show(Page.Find); break;
-            case Page.Find: Show(_seen.Kind == KeyboardKind.Bootloader ? Page.Flash : Page.Mode); break;
+            case Page.Find:
+                if (_seen.Kind == KeyboardKind.OneX) { _skipFirmware = true; Show(Page.App); }
+                else Show(_seen.Kind == KeyboardKind.Bootloader ? Page.Flash : Page.Mode);
+                break;
             case Page.Flash:
                 if (_flashed) Show(Page.App); else await FlashAsync();
                 break;

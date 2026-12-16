@@ -62,21 +62,24 @@
         <Grid>
             <!-- 0: welcome -->
             <StackPanel x:Name="PageWelcome">
-                <TextBlock Style="{StaticResource H}" Text="Colour control for your Ducky One 3 RGB"/>
+                <TextBlock Style="{StaticResource H}" Text="Colour control for your Ducky keyboard"/>
                 <TextBlock>
-                    This sets up a small tray tool for the keyboard's lighting: colour, brightness, effects, per-key colours and
-                    profiles. To make that possible it first replaces the keyboard's built-in software (firmware) with an
-                    open-source one based on QMK.
+                    This sets up a small tray tool for the keyboard's lighting: colour, brightness, effects and profiles.
+                    On a Ducky One 3 RGB it first replaces the keyboard's built-in software (firmware) with an open-source one
+                    based on QMK. A Ducky One X Wireless is controlled as it is; nothing is installed on that keyboard.
                 </TextBlock>
                 <TextBlock Margin="0,14,0,0" FontWeight="SemiBold" Text="Before you start"/>
                 <TextBlock Margin="0,4,0,0">
-                    • It is for the full-size Ducky One 3 RGB only (ANSI or ISO layout). Other One 3 models are not supported.<LineBreak/>
-                    • Ducky's own key combinations for lighting, macros and profiles stop working; this tool takes over the lighting.<LineBreak/>
-                    • You can go back to Ducky's firmware later; the project page explains how.<LineBreak/>
-                    • You need the mouse for a minute: the keyboard does not type while it is being updated.<LineBreak/>
+                    • It is for the full-size Ducky One 3 RGB (ANSI or ISO layout) and the One X Wireless. Other models are not supported.<LineBreak/>
+                    • On the One 3, Ducky's own key combinations for lighting, macros and profiles stop working; this tool takes over the lighting.<LineBreak/>
+                    • You can put Ducky's firmware back on a One 3 later; the project page explains how.<LineBreak/>
+                    • For the One 3 you need the mouse for a minute: the keyboard does not type while it is being updated.<LineBreak/>
                     • This is a hobby project, not made or supported by Ducky. You use it at your own risk.
                 </TextBlock>
-                <CheckBox x:Name="Agree" Content="I understand that this replaces the keyboard's firmware, and I agree to do this at my own risk" Checked="Agree_Click" Unchecked="Agree_Click"/>
+                <CheckBox x:Name="Agree" Checked="Agree_Click" Unchecked="Agree_Click"
+                          AutomationProperties.Name="I understand and agree">
+                    <TextBlock TextWrapping="Wrap" Margin="0" Text="I understand that on a One 3 RGB this replaces the keyboard's firmware, and I agree to do this at my own risk"/>
+                </CheckBox>
             </StackPanel>
 
             <!-- 1: find the keyboard -->
