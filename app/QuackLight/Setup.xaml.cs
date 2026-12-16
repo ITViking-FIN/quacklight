@@ -123,8 +123,6 @@ public partial class Setup : Window
         {
             if (_seen.Kind == KeyboardKind.Bootloader)
             {
-                Mark(Step1, true); Mark(Step2, true); Mark(Step3, true);
-                ModeStatus.Text = "The keyboard is in update mode. You can let go of the keys.";
                 Show(Page.Flash);
                 return;
             }
