@@ -262,7 +262,7 @@ public partial class Flyout : Window
             foreach (var group in leds.Select((c, i) => (c, i)).GroupBy(x => x.c, x => x.i))
                 _keyboard.SetLeds(group, group.Key.r, group.Key.g, group.Key.b);
         }
-        _keyboard.Apply(_state);
+        _keyboard.Apply(_state, all: true);
         if (IsVisible)
         {
             _dirty = true;                     // stored in the keyboard when the popup closes
@@ -336,6 +336,7 @@ public partial class Flyout : Window
     void Fill(Color c)
     {
         Keys.SetColors([.. Enumerable.Repeat(c, Keys.LedCount)]);
+        _ledsKnown = true;
         _keyboard.FillLeds(c.R, c.G, c.B);
         _dirty = true;
     }

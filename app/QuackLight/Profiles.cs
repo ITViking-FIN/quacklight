@@ -36,7 +36,7 @@ public sealed class Profile
     {
         try
         {
-            byte[] rgb = Convert.FromHexString(Leds.AsSpan(0, Leds.Length / 6 * 6));
+            byte[] rgb = Convert.FromHexString((Leds ?? "").AsSpan(0, (Leds ?? "").Length / 6 * 6));
             return [.. rgb.Chunk(3).Select(c => (c[0], c[1], c[2]))];
         }
         catch (FormatException) { return []; }

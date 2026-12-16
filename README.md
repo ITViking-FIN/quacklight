@@ -19,8 +19,6 @@ talks to it.
 
 This is an independent hobby project. It is not made, endorsed or supported by Ducky. You use it at your own risk.
 
-![The tray popup this project is modelled on](docs/design/tray-popup-mockup.png)
-
 ## Supported keyboards
 
 | Keyboard | State |
@@ -118,12 +116,12 @@ this repository produces:
 | [HidSharp](https://www.zer7.com/software/hidsharp) by James F. Bellinger | USB HID access in the Windows tool | Apache-2.0 |
 | [VIA](https://www.caniusevia.com) | The protocol the tool uses to talk to the firmware | |
 
-The tray popup follows a design mock-up supplied by the project's owner (`docs/design`).
+The tray popup follows a design by the project's owner, described in `docs/ui-design.md`.
 
 ## Licence
 
 The source code in this repository is GPL-2.0-or-later, like QMK and ducky-one3-isp. See `LICENSE`.
 
 The released setup program also contains ChibiOS (GPL-3.0) and HidSharp (Apache-2.0), so as a whole it is
-distributed under GPL-3.0-or-later. `THIRD-PARTY-NOTICES.md` lists every component; the licence texts are in
+distributed under GPL-3.0. `THIRD-PARTY-NOTICES.md` lists every component; the licence texts are in
 `LICENSES/` and are installed next to the program.

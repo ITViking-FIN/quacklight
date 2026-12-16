@@ -123,13 +123,17 @@ public sealed class Keyboard : IDisposable
     });
 
     /// <summary>Switches the lights off without storing that. Returns the effect that was showing, or 0 if they were off already or the keyboard is not there.</summary>
-    public byte LightsOut() => Try(() =>
+    public byte LightsOut()
     {
-        byte effect = Get(IdEffect)[0];
-        if (effect != 0) Set(IdEffect, 0);
-        _sent = null;
-        return effect;
-    }) ?? 0;
+        byte was = 0;       // kept across the retry: if only the reply to "off" was lost, the second try reads 0
+        return Try(() =>
+        {
+            byte effect = Get(IdEffect)[0];
+            if (effect != 0) { was = effect; Set(IdEffect, 0); }
+            _sent = null;
+            return was;
+        }) ?? was;
+    }
 
     /// <summary>Brings back the effect that LightsOut switched off. False when the keyboard did not answer.</summary>
     public bool LightsBack(byte effect) => Try(() =>
@@ -171,9 +175,11 @@ public sealed class Keyboard : IDisposable
     }
 
     /// <summary>Queues a state to send. Only the newest queued state is sent.</summary>
-    public void Apply(LightState state)
+    /// <param name="all">Send every value, not only what differs from what was sent last: for when the
+    /// lighting may have been changed on the keyboard itself (Fn keys) since.</param>
+    public void Apply(LightState state, bool all = false)
     {
-        lock (_gate) _pending = state;
+        lock (_gate) { _pending = state; if (all) _sent = null; }
         _wake.Set();
     }
 

@@ -1,9 +1,7 @@
 # Tray popup: target design
 
-Recorded 2026-12-15. This mock-up is the look the Windows tool should have. Source image:
-[`design/tray-popup-mockup.png`](design/tray-popup-mockup.png).
-
-![Tray popup mock-up](design/tray-popup-mockup.png)
+Recorded 2026-12-15 from the owner's mock-up of the tray popup (the image itself is not part of the repository).
+This is the look the Windows tool follows.
 
 ## What it shows
 

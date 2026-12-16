@@ -17,6 +17,7 @@ public partial class App : Application
     GameWatcher? _games;
     Settings _settings = new();
     int _lightsBackTries;
+    bool _lightsWanted = true, _retryPending;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -26,10 +27,21 @@ public partial class App : Application
         // do not keep the folder this was started from in use (it could not be renamed or removed meanwhile)
         try { Environment.CurrentDirectory = Path.GetTempPath(); } catch (Exception) { }
 
-        if (e.Args.Contains("--uninstall")) { Installer.Uninstall(); Shutdown(); return; }
+        try { Start(e.Args); }
+        catch (Exception ex)
+        {
+            // without a window or tray icon there is nothing to carry on with: do not stay behind as an invisible process
+            Settings.LogError(ex);
+            Shutdown();
+        }
+    }
+
+    void Start(string[] args)
+    {
+        if (args.Contains("--uninstall")) { Installer.Uninstall(); Shutdown(); return; }
 
         string exe = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
-        if (e.Args.Contains("--setup") || exe.StartsWith("QuackLightSetup", StringComparison.OrdinalIgnoreCase))
+        if (args.Contains("--setup") || exe.StartsWith("QuackLightSetup", StringComparison.OrdinalIgnoreCase))
         {
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow = new Setup();
@@ -37,7 +49,7 @@ public partial class App : Application
             return;
         }
 
-        StartTray(e.Args.Contains("--show"));
+        StartTray(args.Contains("--show"));
     }
 
     void StartTray(bool showPopup)
@@ -94,11 +106,20 @@ public partial class App : Application
     }
 
     /// <summary>The displays went off or the PC is about to sleep (false), or they are back (true).</summary>
-    void OnLightsWanted(bool on)
+    void OnLightsWanted(bool on) => SetLights(on, retry: false);
+
+    void SetLights(bool on, bool retry)
     {
         if (_keyboard is null) return;
         lock (_settings)
         {
+            if (retry)
+            {
+                _retryPending = false;
+                if (!_lightsWanted) return;             // the displays went off again meanwhile
+            }
+            else _lightsWanted = on;
+
             if (!on)
             {
                 _lightsBackTries = 0;
@@ -112,8 +133,13 @@ public partial class App : Application
                 if (_settings.PowerOffEffect == 0) return;
                 if (!_keyboard.LightsBack(_settings.PowerOffEffect))
                 {
-                    // right after a resume the keyboard may not be back on the bus yet: keep the effect and try again
-                    if (++_lightsBackTries <= 10) Task.Delay(3000).ContinueWith(_ => OnLightsWanted(true));
+                    // right after a resume the keyboard may not be back on the bus yet: keep the effect and try
+                    // again, quickly at first and then slowly, one chain at a time
+                    if (!_retryPending)
+                    {
+                        _retryPending = true;
+                        Task.Delay(++_lightsBackTries <= 10 ? 3000 : 30000).ContinueWith(_ => SetLights(true, retry: true));
+                    }
                     return;
                 }
                 _lightsBackTries = 0;

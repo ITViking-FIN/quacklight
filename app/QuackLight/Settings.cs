@@ -29,7 +29,9 @@ public sealed class Settings
         {
             var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
             // the file may say null, and a loaded dictionary has lost its case-insensitive comparison
-            settings.AppProfiles = new(settings.AppProfiles ?? [], StringComparer.OrdinalIgnoreCase);
+            var links = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var link in settings.AppProfiles ?? []) links[link.Key] = link.Value;
+            settings.AppProfiles = links;
             return settings;
         }
         catch (Exception) { return new Settings(); }
