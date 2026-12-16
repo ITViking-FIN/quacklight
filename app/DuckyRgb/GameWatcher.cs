@@ -24,8 +24,14 @@ public sealed class GameWatcher
         _settings = settings;
         _apply = apply;
         _timer.Tick += async (_, _) => await CheckAsync();
-        _timer.Start();
+        _timer.Start();                // a fallback; the hook below reacts at once
+        // Windows calls this on the thread that set the hook (the UI thread) whenever another window comes to the front.
+        _onForeground = (_, _, _, _, _, _, _) => _ = CheckAsync();
+        _hook = SetWinEventHook(EventSystemForeground, EventSystemForeground, IntPtr.Zero, _onForeground, 0, 0, 0 /* out of context */);
     }
+
+    readonly WinEventProc _onForeground;       // kept in a field so that it is not collected while the hook is set
+    readonly IntPtr _hook;
 
     /// <summary>Name of the process whose window is in front (without ".exe"), or null.</summary>
     public static string? ForegroundApp()
@@ -89,6 +95,13 @@ public sealed class GameWatcher
         var leds = _keyboard.ReadLeds(Keyboard.LedCount) ?? [];
         return Profile.From("(before)", state.Value, leds);
     }
+
+    const uint EventSystemForeground = 3;
+
+    delegate void WinEventProc(IntPtr hook, uint evt, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+
+    [DllImport("user32.dll")]
+    static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr module, WinEventProc proc, uint pid, uint thread, uint flags);
 
     [DllImport("user32.dll")]
     static extern IntPtr GetForegroundWindow();
