@@ -5,19 +5,21 @@ per-key colours and profiles. Ducky ships no software for this keyboard, and its
 to set key colours, so this project replaces the firmware with one based on QMK and adds a desktop tool that
 talks to it.
 
+## Highlights
+
+- **Full RGB control from the PC:** colour wheel, brightness, speed and 30 lighting effects, from a small tray popup.
+- **Per-key colours:** paint the keys on a picture of the keyboard.
+- **Profiles:** save complete lighting setups and switch between them from the panel or the tray menu.
+- **App-aware:** link a profile to an app; it applies while that app is in front, and the previous lighting returns afterwards.
+- **Follows the screen:** the keyboard goes dark when the displays switch off or the PC sleeps, and lights up again with them.
+- **Extra effects:** pinwheel blades, sweeps in both directions, and a KITT-style scanner with adjustable tail and return speed.
+- **Stored in the keyboard:** the lighting keeps working on any PC, without the tool running.
+- **Step-by-step installer:** one exe, no administrator rights, no .NET to install; it also updates the keyboard's firmware.
+- **Reversible:** Ducky's own firmware can be put back at any time.
+
 This is an independent hobby project. It is not made, endorsed or supported by Ducky. You use it at your own risk.
 
 ![The tray popup this project is modelled on](docs/design/tray-popup-mockup.png)
-
-## What it does
-
-- Tray popup: lights on/off, colour wheel, brightness.
-- "Advanced options": every lighting effect as a tile, speed, and extra effects made for this project (pinwheel
-  blades, sweeps in both directions, a scanner with adjustable tail and return speed).
-- Per-key colours, painted on a picture of the keyboard.
-- Profiles saved on the PC, applied from the panel or the tray menu, or automatically while a chosen app is in front.
-- The keyboard lights go off when the displays switch off, the PC sleeps or shuts down, and come back afterwards.
-- The lighting is stored in the keyboard, so it keeps working without the tool.
 
 ## Supported keyboards
 
@@ -69,12 +71,6 @@ and is not part of this repository.
 | Chip | Nuvoton NUC1261SG4AE, 256 KB flash |
 | LEDs | per-key RGB through three MBI5042 drivers |
 
-## What this builds on
-
-- QMK port of the full-size ANSI board by doombadroid: [qmk/qmk_firmware#26499](https://github.com/qmk/qmk_firmware/pull/26499)
-- Bootloader tools by mdmower: [ducky-one3-isp](https://github.com/mdmower/ducky-one3-isp). The wizard's
-  flashing code (`app/QuackLight/Isp.cs`) follows that project's protocol description and safety checks.
-
 ## Safety
 
 - The bootloader lives in a separate flash area that nothing here writes. Holding **D + L** while plugging in
@@ -102,6 +98,22 @@ and is not part of this repository.
 | `tools/` | Build scripts and small test scripts |
 | `docs/` | Design and findings |
 | `upstream/`, `firmware-stock/`, `build/`, `dist/` | Local only; not committed |
+
+## Credits
+
+QuackLight exists because of other people's work. Code from these projects is included in, or built into, what
+this repository produces:
+
+| Project | Used for | Licence |
+|---|---|---|
+| [QMK Firmware](https://github.com/qmk/qmk_firmware) | The keyboard firmware is a QMK build | GPL-2.0-or-later |
+| [QMK port for the Ducky One 3 RGB](https://github.com/qmk/qmk_firmware/pull/26499) by doombadroid | The keyboard support in `firmware/qmk/keyboards/ducky/one3/rgb` is this port, with the ISO layout, the Nordic keymap and the extra effects added | GPL-2.0-or-later |
+| [ChibiOS](https://www.chibios.org) and [ChibiOS-Contrib](https://github.com/ChibiOS/ChibiOS-Contrib) | The real-time system and Nuvoton chip support under QMK | GPL-3.0 / Apache-2.0 (per file) |
+| [ducky-one3-isp](https://github.com/mdmower/ducky-one3-isp) by mdmower | The bootloader protocol and safety checks: the wizard's flashing code (`app/QuackLight/Isp.cs`) is a C# port of its `isp.py` | GPL-2.0-or-later |
+| [HidSharp](https://www.zer7.com/software/hidsharp) by James F. Bellinger | USB HID access in the Windows tool | Apache-2.0 |
+| [VIA](https://www.caniusevia.com) | The protocol the tool uses to talk to the firmware | |
+
+The tray popup follows a design mock-up supplied by the project's owner (`docs/design`).
 
 ## Licence
 
