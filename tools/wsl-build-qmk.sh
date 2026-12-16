@@ -9,7 +9,8 @@ PORT_REPO=https://github.com/doombadroid/qmk_firmware
 PORT_COMMIT=1f95dfdf014c20c0e7cd174b18c5adec09d71b01
 CONTRIB_COMMIT=37c06f9
 WORK="$HOME/ducky"
-OUT_WIN=/mnt/d/Ducky-One3-RGB/build
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"     # this repository, wherever it is checked out
+OUT_WIN="$REPO/build"
 
 mkdir -p "$WORK" "$OUT_WIN"
 cd "$WORK"
@@ -33,7 +34,7 @@ git submodule update --init --recursive --filter=blob:none -q
 )
 
 # our keyboard files replace the port's
-cp -r /mnt/d/Ducky-One3-RGB/firmware/qmk/keyboards/. keyboards/
+cp -r "$REPO/firmware/qmk/keyboards/." keyboards/
 
 if [ ! -x "$WORK/venv/bin/qmk" ]; then
     python3 -m venv "$WORK/venv"

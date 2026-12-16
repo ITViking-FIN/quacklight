@@ -21,6 +21,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // do not keep the folder this was started from in use (it could not be renamed or removed meanwhile)
+        try { Environment.CurrentDirectory = Path.GetTempPath(); } catch (Exception) { }
 
         if (e.Args.Contains("--uninstall")) { Installer.Uninstall(); Shutdown(); return; }
 
