@@ -1,6 +1,6 @@
 # QuackLight
 
-**Lightweight, real-time RGB control for Ducky keyboards, from the Windows system tray.**
+**A lightweight Windows system tray app for real-time RGB control of Ducky keyboards.**
 
 Click the tray icon, pick a colour or an effect, and the keyboard changes as you do it. QuackLight is a single
 program of about half a megabyte: no account, no background service, and nothing else to install.
