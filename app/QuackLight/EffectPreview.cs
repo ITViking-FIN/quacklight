@@ -16,6 +16,11 @@ public static class EffectPreview
         {
             1 => new SolidColorBrush(c),
             30 => Dots(40, i => i % 3 == 0 ? c : ColorWheel.FromHsv(hue + 40 + i * 23, Math.Max(sat, 0.6), 1)),
+            31 => Dots(40, i => Mix(ColorWheel.FromHsv(i * 67, 0.9, 1), Dark, 0.5)),
+            32 => Linear(0, [(Dark, 0.1), (Mix(Colors.Blue, Dark, 0.5), 0.35), (Colors.Magenta, 0.55), (Colors.Orange, 0.75), (Dark, 0.8)]),
+            33 => Dots(40, i => Mix(ColorWheel.FromHsv(i * 67, 0.9, 1), Dark, i % 4 == 0 ? 0.8 : 0)),
+            34 => Dots(40, i => ColorWheel.FromHsv(200 + i * 4, 0.9, 1)),
+            35 => Dots(9, i => i % 4 == 0 ? Color.FromRgb(0xA5, 0xC3, 0xFF) : i % 4 == 1 ? Color.FromRgb(0xFF, 0xAF, 0x5F) : Colors.White),
             2 => Linear(0, [(c, 0), (c, 0.68), (shifted, 0.68), (shifted, 1)]),
             3 => Linear(90, [(c, 0), (shifted, 1)]),
             4 => Linear(0, [(c, 0), (shifted, 1)]),

@@ -3,7 +3,7 @@ using HidSharp;
 namespace QuackLight;
 
 /// <summary>Lighting state as the One 3's firmware stores it (all values 0-255); other keyboards are mapped to it.</summary>
-public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed, byte ScannerTail = 255, byte ScannerReturn = 150);
+public record struct LightState(byte Effect, byte Brightness, byte Hue, byte Sat, byte Speed, byte ScannerTail = 255, byte ScannerReturn = 150, byte StarInterval = 15);
 
 /// <param name="Look">Id of the One 3 effect whose preview picture fits, when the id itself is another keyboard's.</param>
 public record Effect(byte Id, string Name, bool UsesColor, string Group, byte Look = 0);
@@ -22,8 +22,10 @@ public abstract class Keyboard : IDisposable
     public abstract Effect[] Effects { get; }
     /// <summary>Number of LEDs that can be coloured one by one; 0 if this is not supported.</summary>
     public virtual int LedCount => 0;
-    public virtual byte PerKeyEffect => 0;
+    /// <summary>True for effects that show the colours painted per key.</summary>
+    public virtual bool ShowsKeyColors(byte effect) => false;
     public virtual byte ScannerEffect => 0;
+    public virtual byte StarsEffect => 0;
 
     readonly object _gate = new();
     readonly AutoResetEvent _wake = new(false);

@@ -13,17 +13,19 @@ public sealed class Profile
     public byte Speed { get; set; }
     public byte ScannerTail { get; set; } = 255;
     public byte ScannerReturn { get; set; } = 150;
+    /// <summary>Seconds per constellation of the "Twinkle stars" effect.</summary>
+    public byte StarInterval { get; set; } = 15;
 
     /// <summary>Per-key colours as hex, six digits (RRGGBB) per LED, in LED order.</summary>
     public string Leds { get; set; } = "";
 
     [JsonIgnore]
-    public LightState State => new(Effect, Brightness, Hue, Sat, Speed, ScannerTail, ScannerReturn);
+    public LightState State => new(Effect, Brightness, Hue, Sat, Speed, ScannerTail, ScannerReturn, StarInterval);
 
     public static Profile From(string name, Keyboard keyboard, LightState s, IEnumerable<(byte r, byte g, byte b)> leds) => new()
     {
         Name = name, Keyboard = keyboard.Id, Effect = s.Effect, Brightness = s.Brightness, Hue = s.Hue, Sat = s.Sat, Speed = s.Speed,
-        ScannerTail = s.ScannerTail, ScannerReturn = s.ScannerReturn,
+        ScannerTail = s.ScannerTail, ScannerReturn = s.ScannerReturn, StarInterval = s.StarInterval,
         Leds = string.Concat(leds.Select(l => $"{l.r:X2}{l.g:X2}{l.b:X2}")),
     };
 

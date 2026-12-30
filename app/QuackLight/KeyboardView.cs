@@ -48,6 +48,7 @@ public sealed class KeyboardView : FrameworkElement
     }
 
     public int LedCount => _layout.LedCount;
+    public IReadOnlyList<KeyDef> AllKeys => _layout.Keys;
 
     /// <summary>A key was painted: the app should give its LEDs the brush colour.</summary>
     public event Action<KeyDef>? KeyPainted;

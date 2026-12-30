@@ -99,6 +99,7 @@ public partial class Flyout : Window
         Speed.Value = Math.Round(_state.Speed * 100 / 255.0);
         Tail.Value = Math.Round(_state.ScannerTail * 100 / 255.0);
         Return.Value = _state.ScannerReturn;
+        Stars.Value = _state.StarInterval;
         Wheel.SetColor(_state.Hue * 360 / 256.0, _state.Sat / 255.0);
         _loading = false;
         UpdateLabels(connected);
@@ -116,8 +117,10 @@ public partial class Flyout : Window
         SpeedText.Text = $"{Speed.Value:0}%";
         TailText.Text = $"{Tail.Value:0}%";
         ReturnText.Text = $"{Return.Value:0}%";
-        Painter.Visibility = effect.Id == _keyboard.PerKeyEffect ? Visibility.Visible : Visibility.Collapsed;
+        StarsText.Text = $"{Stars.Value:0} s";
+        Painter.Visibility = _keyboard.ShowsKeyColors(effect.Id) ? Visibility.Visible : Visibility.Collapsed;
         TailRow.Visibility = effect.Id == _keyboard.ScannerEffect ? Visibility.Visible : Visibility.Collapsed;
+        StarsRow.Visibility = effect.Id == _keyboard.StarsEffect ? Visibility.Visible : Visibility.Collapsed;
         UpdateTiles();
     }
 
@@ -214,6 +217,13 @@ public partial class Flyout : Window
     {
         if (_loading) return;
         _state.ScannerReturn = (byte)Math.Round(Return.Value);
+        Send();
+    }
+
+    void Stars_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading) return;
+        _state.StarInterval = (byte)Math.Round(Stars.Value);
         Send();
     }
 
@@ -359,9 +369,10 @@ public partial class Flyout : Window
 
     Color BrushColor => Eraser.IsChecked == true ? Colors.Black : ColorWheel.FromHsv(Wheel.Hue, Wheel.Saturation, 1);
 
-    void PaintKey(KeyDef key)
+    void PaintKey(KeyDef key) => Paint(key, BrushColor);
+
+    void Paint(KeyDef key, Color c)
     {
-        var c = BrushColor;
         foreach (int led in key.Leds) Keys.SetLed(led, c);
         _keyboard.SetLeds(key.Leds, c.R, c.G, c.B);
         _dirty = true;
@@ -384,6 +395,16 @@ public partial class Flyout : Window
 
     void FillAll_Click(object sender, RoutedEventArgs e) => Fill(ColorWheel.FromHsv(Wheel.Hue, Wheel.Saturation, 1));
     void ClearAll_Click(object sender, RoutedEventArgs e) => Fill(Colors.Black);
+
+    readonly Random _random = new();
+
+    void Randomise_Click(object sender, RoutedEventArgs e)
+    {
+        // any hue, but no pale or dark colours: those all look alike on the keys
+        foreach (var key in Keys.AllKeys)
+            Paint(key, ColorWheel.FromHsv(_random.NextDouble() * 360, 0.7 + 0.3 * _random.NextDouble(), 1));
+        _ledsKnown = true;
+    }
 
     void Fill(Color c)
     {
@@ -436,6 +457,8 @@ public partial class Flyout : Window
 
     void UpdateTiles()
     {
+        // which effects there are depends on the keyboard's firmware, which shows only once it is connected
+        if (_keyboard.Effects.Length != _tiles.Count) BuildEffectTiles();
         byte current = CurrentEffect.Id;
         foreach (var effect in _keyboard.Effects)
         {

@@ -16,13 +16,14 @@ It works with two keyboards:
 
 ## Highlights
 
-- **Full RGB control from the PC:** colour wheel, brightness, speed and lighting effects (30 on the One 3, 11 on the One X), from a small tray popup.
-- **Per-key colours** (One 3): paint the keys on a picture of the keyboard.
+- **Full RGB control from the PC:** colour wheel, brightness, speed and lighting effects (35 on the One 3, 11 on the One X), from a small tray popup.
+- **Per-key colours** (One 3): paint the keys on a picture of the keyboard, or give every key a random colour with one click.
 - **Two keyboards:** the One 3 RGB (with this project's firmware) and the One X Wireless (as it is), switched in the popup.
 - **Profiles:** save complete lighting setups and switch between them from the panel or the tray menu.
 - **App-aware:** link a profile to an app; it applies while that app is in front, and the previous lighting returns afterwards.
 - **Follows the screen:** the keyboard goes dark when the displays switch off or the PC sleeps, and lights up again with them.
-- **Extra effects:** pinwheel blades, sweeps in both directions, and a KITT-style scanner with adjustable tail and return speed.
+- **Twinkle stars** (One 3): real constellations fade in, hold and fade out, one after another, at an interval you choose.
+- **Extra effects:** your key colours breathing, sweeping, twinkling or drifting, pinwheel blades, sweeps in both directions, and a KITT-style scanner with adjustable tail and return speed.
 - **Stored in the keyboard:** the lighting keeps working on any PC, without the tool running.
 - **Step-by-step installer:** one exe of about half a megabyte, no administrator rights, nothing else to install; it also updates the keyboard's firmware.
 - **Reversible:** Ducky's own firmware can be put back at any time.
@@ -49,6 +50,11 @@ Download `QuackLightSetup.exe` from the [releases page](https://github.com/ITVik
 The program is not code-signed, so Windows SmartScreen will show "Windows protected your PC" the first time:
 choose "More info", then "Run anyway". Each release lists the file's SHA-256 so that you can check the download
 (`Get-FileHash QuackLightSetup.exe` in PowerShell).
+
+Updating from an earlier version: run the new setup over the old one. On a One 3, let it install the firmware too when
+the release notes say there is a new one (version 1.3 has: "Twinkle stars" and the moving key colours need it; without
+it, the tool simply does not offer them). Save your lighting as a profile first, because new firmware resets what is
+stored in the keyboard.
 
 To build it yourself, use `tools/build-setup.ps1` (after building the firmware, see below). The result is `dist/QuackLightSetup.exe`.
 

@@ -90,6 +90,23 @@
                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
+                            <!-- only shown for the Twinkle stars effect -->
+                            <StackPanel x:Name="StarsRow" Visibility="Collapsed">
+                                <TextBlock Text="Time per constellation" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="58"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE916;" FontFamily="{StaticResource Icons}" FontSize="20" VerticalAlignment="Center"/>
+                                    <Slider x:Name="Stars" Grid.Column="1" Minimum="5" Maximum="120" Margin="10,0,0,0"
+                                            SmallChange="1" LargeChange="5" ValueChanged="Stars_ValueChanged"/>
+                                    <TextBlock x:Name="StarsText" Grid.Column="2" Text="15 s" FontSize="19" FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+
                             <!-- only shown for the Scanner effect -->
                             <StackPanel x:Name="TailRow" Visibility="Collapsed">
                                 <TextBlock Text="Scanner tail" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
@@ -144,6 +161,7 @@
                                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
                                         <ToggleButton x:Name="Eraser" Style="{StaticResource ChipToggle}" Content="Eraser" ToolTip="Paint keys dark instead of coloured"/>
                                         <Button Style="{StaticResource Chip}" Content="Fill all" Click="FillAll_Click" ToolTip="Give every key the wheel colour"/>
+                                        <Button Style="{StaticResource Chip}" Content="Randomise" Click="Randomise_Click" ToolTip="Give every key its own random colour; click again for a new mix"/>
                                         <Button Style="{StaticResource Chip}" Content="Clear all" Click="ClearAll_Click" ToolTip="Switch every key off"/>
                                     </StackPanel>
                                 </DockPanel>

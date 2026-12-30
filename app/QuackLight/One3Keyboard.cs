@@ -11,16 +11,19 @@ public sealed class One3Keyboard : Keyboard
     const byte GetProtocolVersion = 0x01, SetValue = 0x07, GetValue = 0x08, Save = 0x09;
     const byte Channel = 3;                        // id_qmk_rgb_matrix_channel
     const byte IdBrightness = 1, IdEffect = 2, IdSpeed = 3, IdColor = 4;
-    const byte CustomChannel = 0, IdScannerTail = 2, IdScannerReturn = 3, IdLedColors = 4, IdFillLeds = 5;   // this firmware's own settings (keymaps/nordic/keymap.c)
+    const byte CustomChannel = 0, IdScannerTail = 2, IdScannerReturn = 3, IdLedColors = 4, IdFillLeds = 5, IdStarInterval = 6;   // this firmware's own settings (keymaps/nordic/keymap.c)
 
     public override string Id => "one3";
     public override string Name => "Ducky One 3 RGB";
-    public override Effect[] Effects => All;
+    public override Effect[] Effects => _firmware13 ? All : UpTo30;
     public override int LedCount => 114;
-    public override byte PerKeyEffect => 30;
+    public override bool ShowsKeyColors(byte effect) => effect is >= 30 and <= 34;
     public override byte ScannerEffect => 29;
+    public override byte StarsEffect => 35;
 
-    /// <summary>Ids are the firmware's (see tools/list-effects.py).</summary>
+    /// <summary>The keyboard has the firmware that came with version 1.3 or later, which added the effects from 31 on.</summary>
+    volatile bool _firmware13 = true;
+
     /// <summary>Effects in display order. Ids are the firmware's (see tools/list-effects.py).</summary>
     static readonly Effect[] All =
     [
@@ -29,6 +32,12 @@ public sealed class One3Keyboard : Keyboard
         new(2, "Letters / modifiers", true, "Static"),
         new(3, "Gradient vertical", true, "Static"),
         new(4, "Gradient horizontal", true, "Static"),
+        // 31 to 35: custom, firmware from version 1.3 on
+        new(31, "Breathing keys", true, "Key colours in motion"),
+        new(32, "Sweeping keys", true, "Key colours in motion"),
+        new(33, "Twinkling keys", true, "Key colours in motion"),
+        new(34, "Drifting keys", true, "Key colours in motion"),
+        new(35, "Twinkle stars", false, "Stars"),
         new(5, "Breathing", true, "Breathing"),
         new(17, "Hue breathing", true, "Breathing"),
         new(8, "Colour cycle", false, "Rainbow"),
@@ -55,6 +64,7 @@ public sealed class One3Keyboard : Keyboard
         new(23, "Rainbow ripple", false, "Ripple"),
         new(24, "Rainbow multi-ripple", false, "Ripple"),
     ];
+    static readonly Effect[] UpTo30 = [.. All.Where(e => e.Id <= 30)];
 
     protected override bool Open()
     {
@@ -70,6 +80,7 @@ public sealed class One3Keyboard : Keyboard
                 s.WriteTimeout = 1000;
                 Stream = s;
                 Request(GetProtocolVersion);       // throws if this is not a VIA device
+                _firmware13 = Request(GetValue, CustomChannel, IdStarInterval)[0] == GetValue;
                 return true;
             }
             catch (Exception) { Close(); }
@@ -83,7 +94,8 @@ public sealed class One3Keyboard : Keyboard
         var c = Get(IdColor);
         var tail = Request(GetValue, CustomChannel, IdScannerTail);
         var ret = Request(GetValue, CustomChannel, IdScannerReturn);
-        return new LightState(e, b, c[0], c[1], s, tail[0] == GetValue ? tail[3] : (byte)255, ret[0] == GetValue ? ret[3] : (byte)150);
+        byte stars = _firmware13 ? Request(GetValue, CustomChannel, IdStarInterval)[3] : (byte)15;
+        return new LightState(e, b, c[0], c[1], s, tail[0] == GetValue ? tail[3] : (byte)255, ret[0] == GetValue ? ret[3] : (byte)150, stars);
     }
 
     protected override void SendState(LightState n, LightState? sent)
@@ -95,6 +107,7 @@ public sealed class One3Keyboard : Keyboard
         if (sent?.Hue != n.Hue || sent?.Sat != n.Sat) Set(IdColor, n.Hue, n.Sat);
         if (sent?.ScannerTail != n.ScannerTail) Request(SetValue, CustomChannel, IdScannerTail, n.ScannerTail);
         if (sent?.ScannerReturn != n.ScannerReturn) Request(SetValue, CustomChannel, IdScannerReturn, n.ScannerReturn);
+        if (_firmware13 && sent?.StarInterval != n.StarInterval) Request(SetValue, CustomChannel, IdStarInterval, n.StarInterval);
     }
 
     protected override void Store() { Request(Save, Channel); Request(Save, CustomChannel); }
