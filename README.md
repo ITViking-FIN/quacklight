@@ -14,6 +14,10 @@ It works with two keyboards:
 
 ![The tray popup: on/off switch, colour wheel and brightness](docs/tray-popup.png)
 
+"Advanced options" opens the wide panel, here with a One 3 RGB: all the effects, speed, profiles and the key painter.
+
+![The advanced panel: lighting effects, profiles and a picture of the keyboard with a random colour on every key](docs/advanced-panel.png)
+
 ## Highlights
 
 - **Full RGB control from the PC:** colour wheel, brightness, speed and lighting effects (35 on the One 3, 11 on the One X), from a small tray popup.
