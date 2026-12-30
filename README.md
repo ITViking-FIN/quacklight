@@ -1,11 +1,16 @@
 # QuackLight
 
-A small Windows tray tool for the lighting of the full-size **Ducky One 3 RGB**: colour, brightness, effects,
-per-key colours and profiles. Ducky ships no software for this keyboard, and its firmware has no command for a PC
-to set key colours, so this project replaces the firmware with one based on QMK and adds a desktop tool that
-talks to it.
+**Lightweight, real-time RGB control for Ducky keyboards, from the Windows system tray.**
 
-It also controls the **Ducky One X Wireless** over its USB cable, with the firmware that keyboard already has.
+Click the tray icon, pick a colour or an effect, and the keyboard changes as you do it. QuackLight is a single
+program of about half a megabyte: no account, no background service, and nothing else to install.
+
+It works with two keyboards:
+
+- **Ducky One 3 RGB** (full-size): colour, brightness, effects, per-key colours and profiles. Ducky ships no software
+  for this keyboard, and its firmware has no command for a PC to set key colours, so QuackLight replaces the firmware
+  with one based on QMK. The setup wizard guides you through it, and Ducky's own firmware can be put back.
+- **Ducky One X Wireless:** colour, brightness, effects and profiles over its USB cable, with the firmware it already has.
 
 ![The tray popup: on/off switch, colour wheel and brightness](docs/tray-popup.png)
 
@@ -72,6 +77,14 @@ and is not part of this repository.
 | Uninstall | working |
 | One X Wireless: colour, brightness, speed, effects, profiles | working |
 | One X Wireless: per-key colours, rainbow palette and direction | not yet |
+
+## Features for the future
+
+Ideas for later versions, without a schedule:
+
+- **One X Wireless, per-key colours:** painting single keys, as on the One 3.
+- **One X Wireless, more effects:** the rainbow's palette and direction, and more of the effects built into the keyboard.
+- **More keyboards:** possibly models from other makers.
 
 ## The keyboard
 

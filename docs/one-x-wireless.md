@@ -1,6 +1,7 @@
-# Ducky One X Wireless: first look
+# Ducky One X Wireless: protocol notes
 
-Notes from 2026-12-16. Nothing here is used by QuackLight yet.
+Notes from 2026-12-16. QuackLight uses this protocol since version 1.1, for colour, brightness, speed and effects
+(`app/QuackLight/OneXKeyboard.cs`). Per-key colours are not used yet. Later sections correct earlier ones.
 
 ## Device
 
